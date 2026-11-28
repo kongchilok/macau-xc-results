@@ -1054,6 +1054,38 @@ def test_live_admin_cert_hidden_until_done(live):
     expect(page.locator("#certBtn")).to_be_hidden()
 
 
+def test_live_admin_cert_edit_total_time(live):
+    """核對視窗直接改總用時：只改紀念卡，名次、計時紀錄不變；再次開啟沿用已改的用時；格式不對不能開放"""
+    page = live
+    t0 = int(time.time() * 1000) - 3_600_000
+    page.db["heats"]["MA|1"] = {"event": "test", "cat": "MA", "heat": 1, "start_ms": t0, "status": "done", "rev": next(page.db["rev"])}
+    for i, (bib, ms) in enumerate([(1002, 1_200_049), (1012, 1_250_000)], 1):
+        page.db["entries"][f"c{i}"] = {"id": f"c{i}", "event": "test", "cat": "MA", "heat": 1, "bib": bib, "at_ms": t0 + ms, "seq": i,
+                                       "abbr": "HK", "pid": None, "name": None, "fin": True, "deleted": False, "rev": next(page.db["rev"])}
+    _login_ma(page)
+    page.click("#certBtn")
+    box = page.locator("#sheet .ct-t")
+    expect(box).to_have_count(2)
+    expect(box.nth(1)).to_have_value("20:50.0")
+    box.nth(1).fill("abc")
+    expect(page.locator("#ctOk")).to_be_disabled()
+    box.nth(1).fill("20.45.3")
+    expect(page.locator("#ctOk")).to_be_enabled()
+    box.nth(1).press("Enter")
+    expect(page.locator("#sheet")).to_be_visible()
+    page.click("#ctOk")
+    _until(page, lambda: len(page.db["cert"]) == 2)
+    rows = sorted(page.db["cert"].values(), key=lambda r: r["place"])
+    assert [(r["bib"], r["place"], r["time_ms"]) for r in rows] == [(1002, 1, 1_200_049), (1012, 2, 1_245_300)]
+    assert page.db["entries"]["c2"]["at_ms"] == t0 + 1_250_000   # 計時紀錄不變
+    page.click("#certBtn")
+    expect(box.nth(1)).to_have_value("20:45.3")
+    expect(page.locator("#sheet .cert-edit small")).to_have_text("計時紀錄 20:50.0")
+    page.click("#ctOk")
+    page.wait_for_timeout(800)
+    assert sorted(r["time_ms"] for r in page.db["cert"].values()) == [1_200_049, 1_245_300]
+
+
 def test_live_admin_flow(live):
     page = live
     _login_ma(page)

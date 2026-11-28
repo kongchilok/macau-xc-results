@@ -319,23 +319,51 @@
     return { rows: fin.filter((r) => r.bib != null).map((r) => ({ event: st.event, cat, bib: r.bib, place: r.place, time_ms: r.t == null ? null : Math.round(r.t) })),
              anon: fin.filter((r) => r.bib == null).length, fin };
   }
-  function certSheet() {
+  // 核對視窗內可直接修改各人的總用時：只寫入紀念卡快照 xc_live_cert，不改計時紀錄、名次及即時成績
+  async function certSheet() {
     const cat = st.cat, c = CERT.get(cat), R = catResults(cat);
     const nm = (b) => { const r = ROSTER.get(String(b)); return r ? (r.name || "") : ""; };
-    const top = R.rows.slice(0, 10).map((r) => `<li><b>${r.place}</b>　${r.bib}　${nm(r.bib)}　<span class="num">${fmtT(r.time_ms)}</span></li>`).join("");
+    const txt = (t) => (t == null ? "" : fmtT(t));
+    const saved = new Map(); // 已開放：沿用上次儲存的用時
+    if (c) {
+      const got = await sb.from("xc_live_cert").select("bib,time_ms").eq("event", st.event).eq("cat", cat);
+      if (got.error) { alert("未能讀取已開放的紀念卡，請檢查網絡後再試。"); return; }
+      for (const x of got.data || []) saved.set(x.bib, x.time_ms);
+    }
+    const first = R.rows.map((r) => (saved.has(r.bib) ? saved.get(r.bib) : r.time_ms));
+    const list = R.rows.map((r, i) => `<li><b>${r.place}</b><span>${r.bib}　${esc(nm(r.bib))}${txt(first[i]) !== txt(r.time_ms) ? `<small>計時紀錄 ${txt(r.time_ms) || "--"}</small>` : ""}</span><input class="ct-t" inputmode="decimal" maxlength="7" autocomplete="off" aria-label="${r.bib} 總用時" value="${txt(first[i])}"></li>`).join("");
+    // 讀取輸入框：沒有改過的保留原有毫秒值
+    const collect = () => {
+      let bad = 0, changed = 0, prev = null;
+      const late = [], rows = R.rows.map((r, i) => {
+        const el = $("#sheetBody").querySelectorAll(".ct-t")[i], v = el.value.trim();
+        let t = first[i], wrong = false;
+        if (v !== txt(first[i])) { t = parseT(v); wrong = t == null || isNaN(t) || t <= 0; if (!wrong) changed++; }
+        el.closest("li").classList.toggle("bad", wrong);
+        if (wrong) bad++;
+        else if (t != null) { if (prev != null && t < prev) late.push(r.place); prev = t; }
+        return { ...r, time_ms: t };
+      });
+      return { rows, bad, changed, late };
+    };
     sheet(`<h2>完賽紀念卡・${catLabel(cat)}</h2>
       <p class="muted">完賽 ${R.rows.length} 人${R.anon ? `；另有 <b>${R.anon}</b> 位完賽者未有號碼布（不會有紀念卡，名次仍計算在內）` : ""}。</p>
-      <p>請先與<b>官方成績</b>逐一核對名次及時間，如有出入，先在清單修正紀錄。開放後，運動員可用「號碼布＋姓名」匯出第 48 屆完賽紀念卡（非官方）。</p>
-      <ol class="cert-top">${top}</ol>${R.rows.length > 10 ? `<p class="muted">（只顯示頭十名）</p>` : ""}
-      <div class="row-btns"><button value="cancel" class="ghost">取消</button><button value="ok" class="primary">${c ? "按目前紀錄更新" : "已核對，開放"}</button></div>
+      <p>請與<b>官方成績</b>核對。總用時可直接在下面修改（可用「.」代替「:」），只影響紀念卡；名次如有出入，先在清單修正紀錄。</p>
+      <ol class="cert-top cert-edit">${list}</ol>
+      <p id="ctBad" class="muted" hidden>紅框的用時格式不正確（例：21:35.2）。</p>
+      <div class="row-btns"><button value="cancel" class="ghost">取消</button><button value="ok" class="primary" id="ctOk">${c ? "按下列內容更新" : "已核對，開放"}</button></div>
       ${c ? `<hr><button value="off" class="danger">取消開放</button>` : ""}`, async (v) => {
       if (v === "ok") {
         if (!R.rows.length) { flash("未有完賽紀錄", true); return; }
-        if (!confirm(`確定${c ? "更新" : "開放"}${catLabel(cat)}完賽紀念卡（${R.rows.length} 人）？`)) return;
+        const { rows, bad, changed, late } = collect();
+        if (bad) return;
+        if (!confirm(`確定${c ? "更新" : "開放"}${catLabel(cat)}完賽紀念卡（${rows.length} 人）？${changed ? `
+本次修改用時 ${changed} 人。` : ""}${late.length ? `
+注意：第 ${late.slice(0, 8).join("、")} 名的用時比前一名短（名次不會自動更改）。` : ""}`)) return;
         const del = await sb.from("xc_live_cert").delete().eq("event", st.event).eq("cat", cat);
-        const ins = del.error ? del : await sb.from("xc_live_cert").insert(R.rows);
+        const ins = del.error ? del : await sb.from("xc_live_cert").insert(rows);
         if (ins.error) { alert("未能開放紀念卡：" + ins.error.message); return; }
-        flash(`${catLabel(cat)}紀念卡已開放`);
+        flash(`${catLabel(cat)}紀念卡已${c ? "更新" : "開放"}`);
       }
       if (v === "off") {
         if (!confirm(`取消開放${catLabel(cat)}完賽紀念卡？運動員將無法匯出。`)) return;
@@ -344,6 +372,10 @@
         flash(`${catLabel(cat)}紀念卡已取消開放`);
       }
       await loadCert(); renderClockBtns();
+    });
+    $("#sheetBody").querySelectorAll(".ct-t").forEach((el) => {
+      el.oninput = () => { const { bad } = collect(); $("#ctBad").hidden = !bad; $("#ctOk").disabled = !!bad; };
+      el.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); el.blur(); } }; // 否則表單會觸發「取消」
     });
   }
 

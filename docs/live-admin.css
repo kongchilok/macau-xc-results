@@ -252,6 +252,11 @@ body.pad-off .pad { display: none; }
 .clock-btns .cert.on { color: var(--accent); border-color: var(--accent); }
 .cert-top { margin: 8px 0; padding-left: 0; list-style: none; font-size: 15px; line-height: 1.7; }
 .cert-top b { display: inline-block; min-width: 28px; }
+.cert-edit { display: grid; gap: 6px; max-height: 42vh; overflow-y: auto; }
+.cert-edit li { display: grid; grid-template-columns: 30px 1fr 108px; gap: 6px; align-items: center; line-height: 1.35; }
+.cert-edit small { display: block; font-size: 12.5px; color: var(--muted); }
+.cert-edit input { min-width: 0; padding: 8px; font-size: 16px; text-align: right; }
+.cert-edit li.bad input { outline: 2px solid #e5484d; }
 
 /* 缺席標記 */
 .dns-btn { color: var(--warn); }
