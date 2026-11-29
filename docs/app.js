@@ -2182,10 +2182,12 @@
       box.className = "promo ready promo-after"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", t("afTitle", race.edition));
       const champs = (DB.champ && DB.champ.cards) || [];
       const strip = champs.length ? `<div class="pa-champs"><div class="pa-head"><b>${esc(t("paTitle", race.edition))}</b><span>${esc(t("paSwipe"))}</span></div>
-        <div class="pa-strip">${champs.map((c) => `<img src="${esc(c.img)}" alt="${esc(t("paAlt", catLabel(c.cat), c.name))}" loading="lazy" width="1080" height="1350">`).join("")}</div></div>` : "";
+        <div class="pa-strip">${champs.map((c, i) => `<img ${i < 2 ? "src" : "data-src"}="${esc(c.img)}" alt="${esc(t("paAlt", catLabel(c.cat), c.name))}" width="1080" height="1350">`).join("")}</div></div>` : "";
       box.innerHTML = `<div class="promo-wrap">${strip}${afterButtons(race)}
         <button type="button" class="promo-x" aria-label="${esc(t("prClose"))}"><svg class="px-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`;
       document.body.appendChild(box);
+      // 固定位置視窗內 loading="lazy" 不可靠：頭兩張即時載入，其餘稍後載入
+      setTimeout(() => box.querySelectorAll(".pa-strip img[data-src]").forEach((im) => { im.src = im.dataset.src; im.removeAttribute("data-src"); }), 1200);
       box._onKey = (e) => { if (e.key === "Escape") closePromo(); };
       document.addEventListener("keydown", box._onKey);
       box.querySelector(".promo-x").onclick = closePromo;
