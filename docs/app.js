@@ -125,6 +125,7 @@
       phBtn: "比賽相片", phTitle: (n) => `第${n}屆比賽相片`,
       phNote: "非官方相片，由網站管理員於比賽當日拍攝。輸入號碼布及姓名，即可找到有你號碼布的相片並下載；相片號碼布由電腦辨識，可能有遺漏或錯誤。",
       phNeed: "請輸入號碼布及姓名。", phNone: "暫時未有你的相片：請檢查號碼布及姓名；相片於賽後陸續上載，可稍後按「更新」。",
+      phThxTitle: "感謝參與！", phThx: "暫時未找到你的相片。相片由電腦辨識號碼布，未能辨識的會再人手整理及陸續上載，請稍後再來查看。多謝你今日全力完成比賽，辛苦了！",
       phCount: (n) => `找到 ${n} 張相片`, phOpen: (i, n) => `相片 ${i}／${n}`, phDl: "下載相片", phPrev: "上一張", phNext: "下一張",
       phRemove: "申請移除此相片", phCode: (c) => `相片編號 ${c}（申請移除時請填寫）`, phExpired: "相片保留至 2027 年 8 月 31 日，現已下架。",
       phKeep: "相片保留至 2027 年 8 月 31 日。", phUse: "相片供運動員及其家人使用；轉載須保留水印，商業使用須先取得同意。", phFail: "未能載入相片，請稍後再試。",
@@ -253,6 +254,7 @@
       phBtn: "Race photos", phTitle: (n) => `Edition ${n} race photos`,
       phNote: "Unofficial photos taken during the race by the site editor. Enter your bib number and name to find and download photos showing your bib. Bibs are read by computer, so some photos may be missed or wrong.",
       phNeed: "Enter your bib number and name.", phNone: "No photos of you yet. Check the bib number and name; photos are uploaded gradually after the race, so try Refresh later.",
+      phThxTitle: "Thank you for taking part!", phThx: "We have not found your photos yet. Bibs are read by computer; photos it could not read are being sorted by hand and will be added gradually, so please check back later. Well done on finishing today!",
       phCount: (n) => `${n} photo${n === 1 ? "" : "s"} found`, phOpen: (i, n) => `Photo ${i} of ${n}`, phDl: "Download photo", phPrev: "Previous", phNext: "Next",
       phRemove: "Request removal of this photo", phCode: (c) => `Photo code ${c} (quote it in your request)`, phExpired: "Photos were kept until 31 August 2027 and have now been removed.",
       phKeep: "Photos are kept until 31 August 2027.", phUse: "Photos are for athletes and their families. Keep the watermark when reposting; ask for permission before any commercial use.", phFail: "Could not load the photo. Please try again later.",
@@ -993,17 +995,49 @@
       catch (err) { if ($("#phOut")) out.innerHTML = `<p class="banner">${esc(t("ctNet"))}</p>`; return; }
       if (!$("#phOut")) return;
       PH_LAST = { event, bib, name };
-      if (!list || !list.length) {
+      const none = () => {
         out.innerHTML = `<p class="banner">${esc(t("phNone"))}</p><div class="ph-bar">${refreshBtn("phRefresh")}</div>`;
-      } else {
+        $("#phRefresh").onclick = run;
+        phThanks();
+      };
+      if (!list || !list.length) { none(); return; }
+      // 縮圖載入失敗（檔案已不在相片專案）→ 自動移除該張；全部失敗則當作未有相片
+      const draw = () => {
+        if (!list.length) { none(); return; }
         out.innerHTML = `<div class="ph-bar"><b>${esc(t("phCount", list.length))}</b>${refreshBtn("phRefresh")}</div>
           <div class="ph-grid">${list.map((p, i) => `<button type="button" class="ph-tile" data-i="${i}" aria-label="${esc(t("phOpen", i + 1, list.length))}"><img alt="" loading="lazy" src="${esc(photoUrl(p.t))}"></button>`).join("")}</div>`;
-        out.querySelectorAll(".ph-tile").forEach((b) => { b.onclick = () => openPhoto(list, +b.dataset.i, ed); });
-      }
-      $("#phRefresh").onclick = run;
+        out.querySelectorAll(".ph-tile").forEach((b) => {
+          const p = list[+b.dataset.i];
+          b.onclick = () => openPhoto(list, list.indexOf(p), ed);
+          b.querySelector("img").onerror = () => {
+            if (!$("#phOut") || !list.includes(p)) return;
+            list = list.filter((x) => x !== p);
+            b.remove();
+            if (!list.length) { none(); return; }
+            const c = out.querySelector(".ph-bar b"); if (c) c.textContent = t("phCount", list.length);
+          };
+        });
+        $("#phRefresh").onclick = run;
+      };
+      draw();
     };
     $("#phForm").onsubmit = (e) => { e.preventDefault(); run(); };
     if (last) { $("#phBib").value = last.bib; $("#phName").value = last.name; run(); }
+  }
+  // 查唔到相片：彈出感謝字句（可按「關閉」、背景或 Esc 關閉）
+  function phThanks() {
+    document.querySelectorAll(".ph-thx").forEach((x) => x.remove());
+    const box = document.createElement("div");
+    box.className = "card-modal ph-thx"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "phThxH");
+    box.innerHTML = `<div class="cm-inner ph-thx-in"><h2 id="phThxH">${esc(t("phThxTitle"))}</h2><p>${esc(t("phThx"))}</p>
+      <button type="button" class="btn-primary" id="phThxClose">${esc(t("cardClose"))}</button></div>`;
+    document.body.appendChild(box);
+    const close = () => { box.remove(); document.removeEventListener("keydown", onKey); const b = $("#phBib"); if (b) b.focus(); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", onKey);
+    box.addEventListener("click", (e) => { if (e.target === box) close(); });
+    box.querySelector("#phThxClose").onclick = close;
+    box.querySelector("#phThxClose").focus();
   }
   function openPhoto(list, i, ed) {
     const box = document.createElement("div");
