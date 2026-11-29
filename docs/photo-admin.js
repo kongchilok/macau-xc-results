@@ -1,5 +1,5 @@
 /* 相片上載（工作人員用）：手機揀相上載；預設人手標號碼布（免費方案，賽後標），site.json 設 photo_ai: true 才改用 Gemini 辨識
-   - site.json 設 photo_auto: true（2026-11-28 起）：電腦掃描到清楚的三位數號碼，經名單及拍攝時段核對後自動公開，不用逐張批准
+   - site.json 設 photo_auto: true（2026-11-28 起）：電腦掃描到的號碼在名單內即自動公開，不用逐張批准（2026-11-29 起包括不確定讀數、不核對拍攝時段）
    - 登入：與終點輸入同一套帳戶（xc_live_admins）
    - 揀相片 → 手機內壓縮成長邊 1280px 大圖＋400px 縮圖（重新編碼，位置等 EXIF 資料不會上載）；先讀出拍攝時間另存
    - 大批相片先在電腦用 scripts/photo_prep.py 壓縮（多核心）：沒有水印時大圖照原檔上載、只移除 EXIF，不壓縮第二次
@@ -28,7 +28,7 @@
   const photos = new Map(); // 伺服器上的相片紀錄（本 event）
   let rev = 0, online = true, quotaUntil = 0, noKey = false;
   const AI = () => !!(SITE && SITE.photo_ai);   // false＝人手標（預設）
-  const AUTO = () => !AI() && !!(SITE && SITE.photo_auto);   // true＝電腦掃描到清楚的三位數號碼即自動公開
+  const AUTO = () => !AI() && !!(SITE && SITE.photo_auto);   // true＝電腦掃描到的號碼在名單內即自動公開
   const isSure = ([b, c]) => c >= OCR_SURE && b >= 100;
 
   /* ---------- 本機佇列（IndexedDB） ---------- */
@@ -319,18 +319,15 @@
       await IDB.put(q).catch(() => {});
     }
   }
-  // 自動公開：清楚的三位數號碼，而且在名單內；正式資料另要相機拍攝時間、該組當時在跑道上（演練用舊相片，不核對時段）
-  // 只公開通過核對的號碼；一個也沒有則留在待覆核。已人手覆核或已公開的紀錄不會被覆蓋
+  // 自動公開（2026-11-29 賽後改）：電腦掃描到的號碼（包括不確定的讀數）只要在名單內即公開，不再核對拍攝時段
+  // 只公開在名單內的號碼；一個也沒有則留在待覆核。已人手覆核或已公開的紀錄不會被覆蓋
   async function autoPublish(q) {
-    const sure = [...new Set((q.ocr || []).filter(isSure).map(([b]) => b))].sort((a, b) => a - b);
-    if (!sure.length) return;
-    const { data, error } = await sb.rpc("xc_photo_hints", { p_id: q.id, p_bibs: sure });
+    const seen = [...new Set((q.ocr || []).map(([b]) => b))].sort((a, b) => a - b);
+    if (!seen.length) return;
+    const { data, error } = await sb.rpc("xc_photo_hints", { p_id: q.id, p_bibs: seen });
     if (error || !data) throw error || new Error("未能核對號碼布");
-    const timed = q.event !== "test";
-    const ok = !timed || q.taken_src === "exif"
-      ? (data.check || []).filter((c) => c.in_roster && (!timed || c.on_course === true)).map((c) => c.bib) : [];
-    const patch = ok.length ? { bibs: ok, status: "approved", reason: null }
-      : { reason: timed && q.taken_src !== "exif" ? "沒有相機拍攝時間" : timed ? "號碼不在名單或拍攝時段不符" : "號碼不在名單" };
+    const ok = (data.check || []).filter((c) => c.in_roster).map((c) => c.bib);
+    const patch = ok.length ? { bibs: ok, status: "approved", reason: null } : { reason: "號碼不在名單" };
     const { error: e2 } = await sb.from("xc_photos").update(patch).eq("id", q.id).eq("status", "pending").eq("reviewed", false);
     if (e2) throw e2;
   }

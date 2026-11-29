@@ -859,9 +859,9 @@ def _scanned(tmp_path, name, bibs, when="2026:11:29 08:10:00"):
     return f
 
 
-@pytest.mark.parametrize("event,published", [("48", [405]), ("test", [405])])
+@pytest.mark.parametrize("event,published", [("48", [24, 405]), ("test", [24, 405])])
 def test_photo_admin_auto_publish_clear_bibs(adm, tmp_path, event, published):
-    """photo_auto：只公開清楚的三位數號碼（在名單；正式資料另要時段相符）；不肯定、不在名單的不公開"""
+    """photo_auto（2026-11-29 起）：掃描到的號碼（包括不確定讀數）在名單內即公開；不在名單的不公開"""
     page = adm
     page.db["ai"] = False
     page.db["auto"] = True
@@ -873,34 +873,33 @@ def test_photo_admin_auto_publish_clear_bibs(adm, tmp_path, event, published):
     _until(page, lambda: any(r["status"] == "approved" for r in page.db["photos"].values()))
     row = next(iter(page.db["photos"].values()))
     assert row["event"] == event and row["bibs"] == published and row["reviewed"] is False and row["reason"] is None
-    assert page.db["hints"][-1]["p_bibs"] == [405, 999]   # 1–2 位數及低信心讀數不會自動公開
+    assert page.db["hints"][-1]["p_bibs"] == [24, 301, 405, 999]   # 所有掃描讀數都送去核對名單
     expect(page.locator("#nApproved")).to_have_text("1")
 
 
-def test_photo_admin_auto_publish_checks_time_only_for_official(adm, tmp_path):
-    """號碼在名單但拍攝時段不在跑道上（假資料 on_course＝False）：正式留在待覆核，演練照樣公開"""
+def test_photo_admin_auto_publish_ignores_time(adm, tmp_path):
+    """號碼在名單但拍攝時段不在跑道上（假資料 on_course＝False）：照樣公開（2026-11-29 起不核對時段）"""
     page = adm
     page.db["ai"] = False
     page.db["auto"] = True
     page.db["extra_check"] = {405: False}
     _login(page)
     page.set_input_files("#files", [str(_scanned(tmp_path, "B1.webp", [(405, 97)]))])
-    _until(page, lambda: any(r.get("reason") == "號碼不在名單或拍攝時段不符" for r in page.db["photos"].values()))
-    assert next(iter(page.db["photos"].values()))["status"] == "pending"
-    page.select_option("#event", "test")
-    page.set_input_files("#files", [str(_scanned(tmp_path, "B2.webp", [(405, 97)], "2025:11:30 08:10:00"))])
-    _until(page, lambda: any(r["event"] == "test" and r["status"] == "approved" for r in page.db["photos"].values()))
+    _until(page, lambda: any(r["status"] == "approved" for r in page.db["photos"].values()))
+    assert next(iter(page.db["photos"].values()))["bibs"] == [405]
 
 
 def test_photo_admin_auto_publish_leaves_unclear_pending(adm, tmp_path):
-    """沒有清楚的三位數號碼、或沒有掃描結果：不公開"""
+    """掃描讀數不在名單、或沒有掃描結果：不公開；不確定但在名單內的讀數照樣公開"""
     page = adm
     page.db["ai"] = False
     page.db["auto"] = True
     _login(page)
     plain = tmp_path / "C1.jpg"; plain.write_bytes(_jpeg())
-    page.set_input_files("#files", [str(_scanned(tmp_path, "C2.webp", [(7, 99), (405, 40)], "2026:11:29 08:10:05")), str(plain)])
-    expect(page.locator("#nPending")).to_have_text("2")
+    page.set_input_files("#files", [str(_scanned(tmp_path, "C2.webp", [(7, 99), (405, 40)], "2026:11:29 08:10:05")),
+                                    str(_scanned(tmp_path, "C3.webp", [(888, 99)], "2026:11:29 08:10:09")), str(plain)])
+    _until(page, lambda: len(page.db["photos"]) == 3 and any(r["status"] == "approved" for r in page.db["photos"].values()))
     expect(page.locator("#nQueue")).to_have_text("0")
-    assert all(r["status"] == "pending" and r["bibs"] == [] for r in page.db["photos"].values())
-    assert not page.db["hints"]
+    st = sorted((r["status"], tuple(r["bibs"])) for r in page.db["photos"].values())
+    assert st == [("approved", (7, 405)), ("pending", ()), ("pending", ())]
+    assert sorted(h["p_bibs"] for h in page.db["hints"]) == [[7, 405], [888]]   # 沒有掃描結果的相片不用核對
