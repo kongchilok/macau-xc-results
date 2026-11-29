@@ -1813,3 +1813,22 @@ def test_live_admin_roll_call(live):
     _until(page, lambda: not any(r.get("dns") and not r["deleted"] for r in page.db["entries"].values()))
     expect(page.locator("#rcDone")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+def test_official_results_page(page):
+    """賽後 #/live 改為成績公佈：按大會公佈全組名單（不含號碼布），個人／團體兩頁"""
+    site = json.loads((ROOT / "docs/data/site.json").read_text(encoding="utf-8"))
+    path = ROOT / "docs/data/official48.json"
+    if not (site.get("live_closed") and path.exists()):
+        pytest.skip("未開放成績公佈")
+    off = json.loads(path.read_text(encoding="utf-8"))
+    assert "bib" not in path.read_text(encoding="utf-8")
+    go(page, "#/live?v=ind&c=MC")
+    expect(page.locator(".page-title")).to_contain_text("成績公佈")
+    expect(page.locator(".board .row")).to_have_count(len(off["categories"]["MC"]))
+    expect(page.locator(".board .row").first).to_contain_text(off["categories"]["MC"][0]["n"])
+    no_hscroll(page)
+    page.click('.cats [data-c="MD"]')
+    expect(page.locator(".board .row")).to_have_count(len(off["categories"]["MD"]))
+    page.click('.seg [data-v="team"]')
+    expect(page.locator(".board .row")).to_have_count(len(off["teams"]))

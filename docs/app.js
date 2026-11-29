@@ -96,6 +96,7 @@
       lvTitle: (n) => `第${n}屆即時成績`, lvGo: "即時成績", lvLive: "直播中", lvDemo: "示範重播", lvNote: "非官方即時紀錄：由工作人員於終點人手輸入，或有錯漏；名次及成績以教育及青年發展局公布為準。",
       paTitle: (n) => `第${n}屆各組冠軍`, paSwipe: "左右掃看更多", paAlt: (c, n) => `${c}冠軍 ${n}`, tcKick: (n) => `第${n}屆・團體冠軍`, tcScore: "團體分數", tcNote: "按大會公佈",
       afTitle: (n) => `第${n}屆學界越野跑 完滿結束`, afSub: "多謝參與！輸入號碼布及姓名即可查詢", afCert: "查完賽紀念卡", afCertSub: "按大會成績・名次及時間・可匯出", afPhoto: "查比賽相片", afPhotoSub: "找出有你號碼布的相片・免費下載",
+      ofTitle: (n) => `第${n}屆成績公佈`, ofNote: "按大會公佈的成績整理（非官方）；正式成績以教育及青年發展局公布為準。", ofTeamNote: "團體冠軍按大會公佈。",
       lvClosed: "比賽已完成，即時排名已關閉。名次及成績以教育及青年發展局公布的官方成績為準；完賽紀念卡已按大會公布的成績更新。",
       lvDemoNote: (n) => `示範重播：以第${n}屆的官方成績模擬即時更新，並非今屆賽果。`, lvWait: "比賽尚未開始，開賽後本頁會自動更新。", lvReady: "未開始", lvRunning: "進行中", lvDone: "已完成",
       lvElapsed: "比賽用時", lvCutoff: "距達標時間", lvCutoffOver: "已到達標時間", lvHeat: (h, n) => `第 ${h} 組（共 ${n} 組）`,
@@ -228,6 +229,7 @@
       lvTitle: (n) => `Edition ${n} live results`, lvGo: "Live results", lvLive: "Live", lvDemo: "Demo replay", lvNote: "Unofficial live record entered by hand at the finish and may contain errors. Official results from DSEDJ prevail.",
       paTitle: (n) => `Edition ${n} category winners`, paSwipe: "Swipe for more", paAlt: (c, n) => `${c} winner ${n}`, tcKick: (n) => `Edition ${n} · Team champions`, tcScore: "Team score", tcNote: "As announced by the organiser",
       afTitle: (n) => `Edition ${n} is complete`, afSub: "Thank you for taking part! Look up with your bib number and name.", afCert: "Finisher card", afCertSub: "Official place and time, ready to save", afPhoto: "Race photos", afPhotoSub: "Find photos showing your bib, free to download",
+      ofTitle: (n) => `Edition ${n} results`, ofNote: "Compiled from the results announced by the organiser (unofficial). Official results from DSEDJ prevail.", ofTeamNote: "Team champions as announced by the organiser.",
       lvClosed: "The race is over and live rankings are closed. Official results from DSEDJ prevail; finisher cards now use the results announced by the organiser.",
       lvDemoNote: (n) => `Demo replay of edition ${n} official results, not this year's race.`, lvWait: "The race has not started. This page updates automatically.", lvReady: "Not started", lvRunning: "Running", lvDone: "Finished",
       lvElapsed: "Elapsed", lvCutoff: "To cut-off", lvCutoffOver: "Cut-off reached", lvHeat: (h, n) => `Heat ${h} of ${n}`,
@@ -1815,11 +1817,55 @@
     liveClock(); liveStamp();
   }
 
+  /* ---------- 成績公佈（賽後取代即時排名；docs/data/official48.json，大會公佈名單，不含號碼布） ---------- */
+  function fmtMs(ms) {
+    if (ms == null) return "-";
+    const cs = Math.round(ms / 10), s = Math.floor(cs / 100), h = cs % 100;
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}${h ? "." + String(h).padStart(2, "0") : ""}`;
+  }
+  function renderOfficial(params) {
+    const O = DB.official, ed = O.edition;
+    const tab = params.get("v") === "team" ? "team" : "ind";
+    const cat = O.categories[params.get("c")] ? params.get("c") : "MA";
+    const go = (o) => location.replace("#/live?" + new URLSearchParams({ v: tab, c: cat, ...o }));
+    let body;
+    if (tab === "ind") {
+      const g = cat[0], rows = O.categories[cat] || [], lead = rows[0] && rows[0].t;
+      const catBtns = (letters) => letters.split("").map((l) => `<button class="${cat === g + l ? "on" : ""}" data-c="${g + l}">${l}</button>`).join("");
+      body = `<div class="filters">
+          <div class="toggle"><button class="m ${g === "M" ? "on" : ""}" data-g="M">${t("male")}</button><button class="f ${g === "F" ? "on" : ""}" data-g="F">${t("female")}</button></div>
+          <div class="cats"><span class="grp">${t("secondary")}</span>${catBtns("ABC")}<span class="grp">${t("primary")}</span>${catBtns("DE")}</div></div>
+        <div class="board-head"><h2>${esc(catLong(cat))}</h2><span class="meta">${t("edition", ed)} · ${t("runners", rows.length)}</span></div>
+        <div class="board">${rows.map((r) => {
+          const zh = zhOfAbbr(r.a), tag = r.id ? "a" : "div";
+          return `<${tag} class="row cr" ${r.id ? `href="#/p/${r.id}"` : ""}>
+            <span class="rank ${r.p <= 3 ? "r" + r.p : ""}">${r.p}</span>${crest(zh, "sm")}
+            <span style="min-width:0"><div class="nm">${esc(r.n)}</div><div class="sch">${esc(school(zh))}</div></span>
+            <span class="tm">${fmtMs(r.t)}${r.p > 1 && lead ? `<span class="gap">+${fmtMs(r.t - lead)}</span>` : ""}</span></${tag}>`;
+        }).join("")}</div>`;
+    } else {
+      body = `<div class="board-head"><h2>${t("teamChamps")}</h2><span class="meta">${t("edition", ed)}</span></div>
+        <div class="board">${(O.teams || []).map((x) => { const zh = zhOfAbbr(x.abbr); return `<a class="row cr" href="${schoolHref(zh)}">
+          <span class="rank ${x.cat[0] === "M" ? "m" : "f"} cat-rank">${catLabel(x.cat)}</span>${crest(zh, "sm")}
+          <span style="min-width:0"><div class="nm">${esc(school(zh))}</div><div class="sch">${esc(catLong(x.cat))}</div></span>
+          <span class="tm">${x.score}<span class="gap">${esc(t("tcScore"))}</span></span></a>`; }).join("")}</div>
+        <p class="muted-note">${esc(t("ofTeamNote"))}</p>`;
+    }
+    view.innerHTML = `<h1 class="page-title">${esc(t("ofTitle", ed))}</h1>
+      <p class="lv-note">${esc(t("ofNote"))}</p>
+      <div class="seg"><button class="${tab === "ind" ? "on" : ""}" data-v="ind">${t("individual")}</button><button class="${tab === "team" ? "on" : ""}" data-v="team">${t("team")}</button></div>
+      ${body}
+      <div class="link-row lv-links"><a href="#/cert">${t("ctBtn")} ›</a><a href="#/photos">${t("phBtn")} ›</a></div>`;
+    view.querySelectorAll(".seg [data-v]").forEach((b) => b.onclick = () => go({ v: b.dataset.v }));
+    view.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => go({ c: b.dataset.g + cat[1] }));
+    view.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => go({ c: b.dataset.c }));
+  }
   function renderLive(params) {
     const demo = Number(params.get("demo")) || 0;
     const event = demo ? "demo" : (params.get("ev") || String((DB.race && DB.race.edition) || 48)).replace(/[^a-z0-9]/gi, "").toLowerCase().replace(/cp$/, ""); // 途經點紀錄（48cp 等）只供終點排序，公眾頁不顯示
     // 賽後關閉正式即時排名（site.json live_closed: true）；演練（?ev=test）及示範重播照常
     if (!demo && DB.site && DB.site.live_closed && event === String((DB.race && DB.race.edition) || 48)) {
+      if (DB.official && DB.official.categories) { renderOfficial(params); return; }
       view.innerHTML = `<h1 class="page-title">${esc(t("lvTitle", event))}</h1>
         <p class="banner">${esc(t("lvClosed"))}</p>
         <div class="link-row lv-links"><a href="#/cert">${t("ctBtn")} ›</a><a href="#/photos">${t("phBtn")} ›</a></div>`;
@@ -2328,8 +2374,8 @@
   // 每次都向伺服器確認資料是否更新（ETag），避免新舊檔案混用
   const get = (u) => fetch(u, { cache: "no-cache" });
   const opt = (u) => get(u).then((r) => r.ok ? r.json() : null).catch(() => null);
-  Promise.all([get("data/results.json").then((r) => r.json()), opt("data/distances.json"), opt("data/race48.json"), opt("data/preview48.json"), opt("data/crests.json"), opt("data/site.json"), opt("data/weather.json"), opt("data/forecast48.json"), opt("data/champ48.json")]).then(([d, dist, race, pv, crests, site, weather, forecast, champ]) => {
-    DB = d; DB.site = site || {}; DB.weather = weather; DB.forecast = forecast; DB.champ = champ;
+  Promise.all([get("data/results.json").then((r) => r.json()), opt("data/distances.json"), opt("data/race48.json"), opt("data/preview48.json"), opt("data/crests.json"), opt("data/site.json"), opt("data/weather.json"), opt("data/forecast48.json"), opt("data/champ48.json"), opt("data/official48.json")]).then(([d, dist, race, pv, crests, site, weather, forecast, champ, official]) => {
+    DB = d; DB.site = site || {}; DB.weather = weather; DB.forecast = forecast; DB.champ = champ; DB.official = official;
     DB = d; DB.distances = dist; DB.race = race; DB.preview = pv && pv.data_version === d.data_version ? pv : null; DB.crests = (crests && crests.images) || {}; derive(); deriveStatus();
     $("#srcLink").href = d.source;
     window.addEventListener("hashchange", route);
