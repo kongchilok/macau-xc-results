@@ -305,7 +305,7 @@ def test_home_promo_poster(page):
             pytest.skip("賽後一個月不再彈出")
         go(page, "#/")
         expect(page.locator(".promo-after")).to_be_visible()
-        expect(page.locator(".promo-after .af-btn")).to_have_count(2)
+        expect(page.locator(".promo-after .af-btn")).to_have_count(3)
         expect(page.locator(".promo-x")).to_be_enabled()
         page.click(".promo-x")
         expect(page.locator(".promo")).to_have_count(0)
@@ -347,8 +347,8 @@ def test_home_race_banner(page):
     expect(top).to_be_visible()
     expect(top).to_contain_text("第48屆")
     if page.locator(".after").count():
-        expect(page.locator(".after .af-btn")).to_have_count(2)
-        assert page.eval_on_selector_all(".after .af-btn", "a => a.map(x => x.getAttribute('href'))") == ["#/cert", "#/photos"]
+        expect(page.locator(".after .af-btn")).to_have_count(3)
+        assert page.eval_on_selector_all(".after .af-btn", "a => a.map(x => x.getAttribute('href'))") == ["#/cert", "#/photos", "#/live"]
 
 
 def test_preview_page(page):

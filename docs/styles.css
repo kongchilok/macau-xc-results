@@ -1001,7 +1001,9 @@ a.medal:hover { background: var(--surface-2); }
 .af-cert { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px rgb(76 195 138 / .35); }
 .af-photo { background: var(--gold); color: #2a1e00; box-shadow: 0 6px 18px rgb(246 197 68 / .3); }
 .af-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-@media (min-width: 560px) { .af-btns { grid-template-columns: 1fr 1fr; } }
+.af-res { background: #4f8cff; color: #fff; box-shadow: 0 6px 18px rgb(79 140 255 / .3); }
+@media (min-width: 560px) { .af-btns { grid-template-columns: 1fr 1fr; } .af-btns .af-res { grid-column: 1 / -1; } }
+@media (min-width: 860px) { .af-btns { grid-template-columns: 1fr 1fr 1fr; } .af-btns .af-res { grid-column: auto; } }
 .promo-after .promo-wrap { width: min(400px, 100%); }
 .promo-after .after { margin: 0; background: linear-gradient(140deg, rgb(76 195 138 / .28), rgb(76 195 138 / .06) 65%), #12161c; color: #fff; }
 .promo-after .af-head span { color: rgb(255 255 255 / .75); }

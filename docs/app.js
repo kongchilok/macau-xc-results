@@ -95,7 +95,7 @@
       wxDayFmt: (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; },
       lvTitle: (n) => `第${n}屆即時成績`, lvGo: "即時成績", lvLive: "直播中", lvDemo: "示範重播", lvNote: "非官方即時紀錄：由工作人員於終點人手輸入，或有錯漏；名次及成績以教育及青年發展局公布為準。",
       paTitle: (n) => `第${n}屆各組冠軍`, paSwipe: "左右掃看更多", paAlt: (c, n) => `${c}冠軍 ${n}`, tcKick: (n) => `第${n}屆・團體冠軍`, tcScore: "團體分數", tcNote: "按大會公佈",
-      afTitle: (n) => `第${n}屆學界越野跑 完滿結束`, afSub: "多謝參與！輸入號碼布及姓名即可查詢", afCert: "查完賽紀念卡", afCertSub: "按大會成績・名次及時間・可匯出", afPhoto: "查比賽相片", afPhotoSub: "找出有你號碼布的相片・免費下載",
+      afTitle: (n) => `第${n}屆學界越野跑 完滿結束`, afSub: "多謝參與！輸入號碼布及姓名即可查詢", afCert: "查完賽紀念卡", afCertSub: "按大會成績・名次及時間・可匯出", afPhoto: "查比賽相片", afPhotoSub: "找出有你號碼布的相片・免費下載", afRes: "成績公佈", afResSub: "十組全組名單及團體成績",
       ofTitle: (n) => `第${n}屆成績公佈`, ofNote: "按大會公佈的成績整理（非官方）；正式成績以教育及青年發展局公布為準。", ofTeamNote: "團體冠軍按大會公佈。", ofTeamMeta: (k, n) => `${k} 隊計分・每隊計 ${n} 人`, ofOffScore: (x) => `大會公佈 ${x} 分`, ofTeamNote2: (k, n) => `按章程以大會公佈的個人名次計算：每隊首 ${n} 名完成者名次相加，少者勝；同分比較首名隊員名次。另有 ${k} 間學校完成人數不足 ${n} 人，不計團體分。非官方計算，團體獎以大會公佈為準。`,
       lvClosed: "比賽已完成，即時排名已關閉。名次及成績以教育及青年發展局公布的官方成績為準；完賽紀念卡已按大會公布的成績更新。",
       lvDemoNote: (n) => `示範重播：以第${n}屆的官方成績模擬即時更新，並非今屆賽果。`, lvWait: "比賽尚未開始，開賽後本頁會自動更新。", lvReady: "未開始", lvRunning: "進行中", lvDone: "已完成",
@@ -228,7 +228,7 @@
       wxDayFmt: (s) => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
       lvTitle: (n) => `Edition ${n} live results`, lvGo: "Live results", lvLive: "Live", lvDemo: "Demo replay", lvNote: "Unofficial live record entered by hand at the finish and may contain errors. Official results from DSEDJ prevail.",
       paTitle: (n) => `Edition ${n} category winners`, paSwipe: "Swipe for more", paAlt: (c, n) => `${c} winner ${n}`, tcKick: (n) => `Edition ${n} · Team champions`, tcScore: "Team score", tcNote: "As announced by the organiser",
-      afTitle: (n) => `Edition ${n} is complete`, afSub: "Thank you for taking part! Look up with your bib number and name.", afCert: "Finisher card", afCertSub: "Official place and time, ready to save", afPhoto: "Race photos", afPhotoSub: "Find photos showing your bib, free to download",
+      afTitle: (n) => `Edition ${n} is complete`, afSub: "Thank you for taking part! Look up with your bib number and name.", afCert: "Finisher card", afCertSub: "Official place and time, ready to save", afPhoto: "Race photos", afPhotoSub: "Find photos showing your bib, free to download", afRes: "Results", afResSub: "Full results and team scores for all ten categories",
       ofTitle: (n) => `Edition ${n} results`, ofNote: "Compiled from the results announced by the organiser (unofficial). Official results from DSEDJ prevail.", ofTeamNote: "Team champions as announced by the organiser.", ofTeamMeta: (k, n) => `${k} teams scored · ${n} runners each`, ofOffScore: (x) => `Official: ${x}`, ofTeamNote2: (k, n) => `Calculated from the official individual places: the first ${n} finishers of each school are added; lowest wins; ties go to the better first runner. ${k} more schools had fewer than ${n} finishers and are not scored. Unofficial; team awards as announced by the organiser.`,
       lvClosed: "The race is over and live rankings are closed. Official results from DSEDJ prevail; finisher cards now use the results announced by the organiser.",
       lvDemoNote: (n) => `Demo replay of edition ${n} official results, not this year's race.`, lvWait: "The race has not started. This page updates automatically.", lvReady: "Not started", lvRunning: "Running", lvDone: "Finished",
@@ -1219,6 +1219,7 @@
       <div class="af-btns">
         <a class="af-btn af-cert" href="#/cert">${ic("M6 3h12v18l-6-4-6 4zM9 8h6M9 12h6")}<span><b>${esc(t("afCert"))}</b><small>${esc(t("afCertSub"))}</small></span><i aria-hidden="true">›</i></a>
         <a class="af-btn af-photo" href="#/photos">${ic("M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z")}<span><b>${esc(t("afPhoto"))}</b><small>${esc(t("afPhotoSub"))}</small></span><i aria-hidden="true">›</i></a>
+        <a class="af-btn af-res" href="#/live">${ic("M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3")}<span><b>${esc(t("afRes"))}</b><small>${esc(t("afResSub"))}</small></span><i aria-hidden="true">›</i></a>
       </div></section>`;
   }
   function raceBanner() {
