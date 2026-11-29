@@ -94,6 +94,7 @@
       wxRecTitle: "歷屆比賽天氣", wxRecSub: "比較各屆成績時，可參考當日氣溫及濕度", wxDate: "比賽日期", wxShort: (t, h) => `約 ${t}°C · 濕度 ${h}%`,
       wxDayFmt: (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; },
       lvTitle: (n) => `第${n}屆即時成績`, lvGo: "即時成績", lvLive: "直播中", lvDemo: "示範重播", lvNote: "非官方即時紀錄：由工作人員於終點人手輸入，或有錯漏；名次及成績以教育及青年發展局公布為準。",
+      paTitle: (n) => `第${n}屆各組冠軍`, paSwipe: "左右掃看更多", paAlt: (c, n) => `${c}冠軍 ${n}`, tcKick: (n) => `第${n}屆・團體冠軍`, tcScore: "團體分數", tcNote: "按大會公佈",
       afTitle: (n) => `第${n}屆學界越野跑 完滿結束`, afSub: "多謝參與！輸入號碼布及姓名即可查詢", afCert: "查完賽紀念卡", afCertSub: "按大會成績・名次及時間・可匯出", afPhoto: "查比賽相片", afPhotoSub: "找出有你號碼布的相片・免費下載",
       lvClosed: "比賽已完成，即時排名已關閉。名次及成績以教育及青年發展局公布的官方成績為準；完賽紀念卡已按大會公布的成績更新。",
       lvDemoNote: (n) => `示範重播：以第${n}屆的官方成績模擬即時更新，並非今屆賽果。`, lvWait: "比賽尚未開始，開賽後本頁會自動更新。", lvReady: "未開始", lvRunning: "進行中", lvDone: "已完成",
@@ -225,6 +226,7 @@
       wxRecTitle: "Race-day weather by year", wxRecSub: "Useful when comparing times between years", wxDate: "Race date", wxShort: (t, h) => `About ${t}°C · ${h}% humidity`,
       wxDayFmt: (s) => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
       lvTitle: (n) => `Edition ${n} live results`, lvGo: "Live results", lvLive: "Live", lvDemo: "Demo replay", lvNote: "Unofficial live record entered by hand at the finish and may contain errors. Official results from DSEDJ prevail.",
+      paTitle: (n) => `Edition ${n} category winners`, paSwipe: "Swipe for more", paAlt: (c, n) => `${c} winner ${n}`, tcKick: (n) => `Edition ${n} · Team champions`, tcScore: "Team score", tcNote: "As announced by the organiser",
       afTitle: (n) => `Edition ${n} is complete`, afSub: "Thank you for taking part! Look up with your bib number and name.", afCert: "Finisher card", afCertSub: "Official place and time, ready to save", afPhoto: "Race photos", afPhotoSub: "Find photos showing your bib, free to download",
       lvClosed: "The race is over and live rankings are closed. Official results from DSEDJ prevail; finisher cards now use the results announced by the organiser.",
       lvDemoNote: (n) => `Demo replay of edition ${n} official results, not this year's race.`, lvWait: "The race has not started. This page updates automatically.", lvReady: "Not started", lvRunning: "Running", lvDone: "Finished",
@@ -546,12 +548,23 @@
       { cls: "c-green", title: t("latestChamps", ed.year, ed.edition), body: `<div class="mini">${champRows}</div>`, more: `#/rank?e=${ed.edition}&c=MA` },
     ];
 
+    // 第 48 屆團體冠軍（大會公佈，docs/data/champ48.json）：邀請卡款式，放在資訊卡最前面
+    const teamCards = ((DB.champ && DB.champ.teams) || []).map((x) => {
+      const zh = zhOfAbbr(x.abbr), img = DB.crests[x.abbr];
+      return `<a class="card tc-card ${x.cat[0] === "M" ? "m" : "f"}" href="${schoolHref(zh)}" style="${img ? `--crest:url(${img})` : ""}">
+        <span class="tc-kick">${esc(t("tcKick", (DB.race && DB.race.edition) || 48))}</span>
+        <span class="tc-crest">${img ? `<img src="${esc(img)}" alt="">` : `<b>${esc(x.abbr)}</b>`}</span>
+        <span class="tc-cat">${esc(catLabel(x.cat))}</span>
+        <b class="tc-school">${esc(school(zh))}</b>
+        <span class="tc-score"><small>${esc(t("tcScore"))}</small><b class="num">${x.score}</b></span>
+        <span class="tc-note">${esc(t("tcNote"))}</span></a>`;
+    });
     const quick = CATS.map((c) => `<a class="${c[0] === "M" ? "m" : "f"}" href="#/rank?e=${ed.edition}&c=${c}">${c[1]}<small>${t(c[0] === "M" ? "male" : "female")}</small></a>`).join("");
 
     view.innerHTML = `
       ${raceBanner()}
-      <div class="carousel" id="carousel">${cards.map((k) => `<article class="card ${k.cls}"><h3>${esc(k.title)}</h3>${k.more ? `<a class="card-more" href="${k.more}">${t("more")} ›</a>` : ""}${k.sub ? `<div class="sub">${esc(k.sub)}</div>` : ""}${k.body}${k.note ? `<div class="note">${esc(k.note)}</div>` : ""}</article>`).join("")}</div>
-      <div class="dots" id="dots">${cards.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
+      <div class="carousel" id="carousel">${teamCards.join("")}${cards.map((k) => `<article class="card ${k.cls}"><h3>${esc(k.title)}</h3>${k.more ? `<a class="card-more" href="${k.more}">${t("more")} ›</a>` : ""}${k.sub ? `<div class="sub">${esc(k.sub)}</div>` : ""}${k.body}${k.note ? `<div class="note">${esc(k.note)}</div>` : ""}</article>`).join("")}</div>
+      <div class="dots" id="dots">${[...teamCards, ...cards].map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
       <div class="section-title"><h2>${t("quick")} · ${t("edition", ed.edition)}</h2><a href="#/rank">${t("quickAll")} ›</a></div>
       <div class="quick">${quick}</div>
       ${entryTiles()}`;
@@ -1005,6 +1018,8 @@
         $("#phRefresh").onclick = run;
         phThanks();
       };
+      phStat(event, "search");
+      if (list && list.length) phStat(event, "found");
       if (!list || !list.length) { none(); return; }
       // 縮圖載入失敗（檔案已不在相片專案）→ 自動移除該張；全部失敗則當作未有相片
       const draw = () => {
@@ -1013,7 +1028,7 @@
           <div class="ph-grid">${list.map((p, i) => `<button type="button" class="ph-tile" data-i="${i}" aria-label="${esc(t("phOpen", i + 1, list.length))}"><img alt="" loading="lazy" src="${esc(photoUrl(p.t))}"></button>`).join("")}</div>`;
         out.querySelectorAll(".ph-tile").forEach((b) => {
           const p = list[+b.dataset.i];
-          b.onclick = () => openPhoto(list, list.indexOf(p), ed);
+          b.onclick = () => openPhoto(list, list.indexOf(p), ed, event);
           b.querySelector("img").onerror = () => {
             if (!$("#phOut") || !list.includes(p)) return;
             list = list.filter((x) => x !== p);
@@ -1044,7 +1059,22 @@
     box.querySelector("#phThxClose").onclick = close;
     box.querySelector("#phThxClose").focus();
   }
-  function openPhoto(list, i, ed) {
+  // 匿名使用統計（supabase/013_photo_stats.sql）：只送事件、動作及本瀏覽器自行產生的隨機裝置編號；失敗不影響使用
+  function phDev() {
+    try {
+      let d = localStorage.getItem("xc-dev");
+      if (!d && crypto.randomUUID) { d = crypto.randomUUID(); localStorage.setItem("xc-dev", d); }
+      return d || null;
+    } catch (e) { return null; }   // 無痕模式等：只計次數
+  }
+  function phStat(event, kind) {
+    const c = DB.site && DB.site.views;
+    if (!c || !c.url || !/^[a-z0-9]{1,12}$/.test(event)) return;
+    const H = { apikey: c.key, "Content-Type": "application/json" };
+    if (!c.key.startsWith("sb_")) H.Authorization = "Bearer " + c.key;
+    fetch(`${c.url}/rest/v1/rpc/xc_photo_count`, { method: "POST", headers: H, keepalive: true, body: JSON.stringify({ p_event: event, p_kind: kind, p_dev: phDev() }) }).catch(() => {});
+  }
+  function openPhoto(list, i, ed, event = String(ed)) {
     const box = document.createElement("div");
     box.className = "card-modal ph-modal"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
     document.body.appendChild(box);
@@ -1075,8 +1105,9 @@
         url = URL.createObjectURL(blob);
         box.querySelector(".cm-img").innerHTML = `<img src="${url}" alt="${esc(t("phOpen", i + 1, list.length))}">`;
         const a = $("#phSave"); a.href = url; a.download = file; a.removeAttribute("aria-disabled");
+        a.onclick = () => phStat(event, "download");
         const f = new File([blob], file, { type: blob.type });
-        if (navigator.canShare && navigator.canShare({ files: [f] })) { const sh = $("#phShare"); sh.hidden = false; sh.onclick = () => navigator.share({ files: [f], title: file }).catch(() => { /* 使用者取消 */ }); }
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { const sh = $("#phShare"); sh.hidden = false; sh.onclick = () => navigator.share({ files: [f], title: file }).then(() => phStat(event, "share")).catch(() => { /* 使用者取消 */ }); }
       } catch (e) {
         if (box.isConnected && list[i] === p) box.querySelector(".cm-img").insertAdjacentHTML("beforeend", `<p class="banner">${esc(t("phFail"))}</p>`);
       }
@@ -2149,7 +2180,10 @@
       if (days < -30) return;
       const box = document.createElement("div");
       box.className = "promo ready promo-after"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", t("afTitle", race.edition));
-      box.innerHTML = `<div class="promo-wrap">${afterButtons(race)}
+      const champs = (DB.champ && DB.champ.cards) || [];
+      const strip = champs.length ? `<div class="pa-champs"><div class="pa-head"><b>${esc(t("paTitle", race.edition))}</b><span>${esc(t("paSwipe"))}</span></div>
+        <div class="pa-strip">${champs.map((c) => `<img src="${esc(c.img)}" alt="${esc(t("paAlt", catLabel(c.cat), c.name))}" loading="lazy" width="1080" height="1350">`).join("")}</div></div>` : "";
+      box.innerHTML = `<div class="promo-wrap">${strip}${afterButtons(race)}
         <button type="button" class="promo-x" aria-label="${esc(t("prClose"))}"><svg class="px-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`;
       document.body.appendChild(box);
       box._onKey = (e) => { if (e.key === "Escape") closePromo(); };
@@ -2260,8 +2294,8 @@
   // 每次都向伺服器確認資料是否更新（ETag），避免新舊檔案混用
   const get = (u) => fetch(u, { cache: "no-cache" });
   const opt = (u) => get(u).then((r) => r.ok ? r.json() : null).catch(() => null);
-  Promise.all([get("data/results.json").then((r) => r.json()), opt("data/distances.json"), opt("data/race48.json"), opt("data/preview48.json"), opt("data/crests.json"), opt("data/site.json"), opt("data/weather.json"), opt("data/forecast48.json")]).then(([d, dist, race, pv, crests, site, weather, forecast]) => {
-    DB = d; DB.site = site || {}; DB.weather = weather; DB.forecast = forecast;
+  Promise.all([get("data/results.json").then((r) => r.json()), opt("data/distances.json"), opt("data/race48.json"), opt("data/preview48.json"), opt("data/crests.json"), opt("data/site.json"), opt("data/weather.json"), opt("data/forecast48.json"), opt("data/champ48.json")]).then(([d, dist, race, pv, crests, site, weather, forecast, champ]) => {
+    DB = d; DB.site = site || {}; DB.weather = weather; DB.forecast = forecast; DB.champ = champ;
     DB = d; DB.distances = dist; DB.race = race; DB.preview = pv && pv.data_version === d.data_version ? pv : null; DB.crests = (crests && crests.images) || {}; derive(); deriveStatus();
     $("#srcLink").href = d.source;
     window.addEventListener("hashchange", route);

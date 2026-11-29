@@ -1007,3 +1007,30 @@ a.medal:hover { background: var(--surface-2); }
 .promo-after .af-head span { color: rgb(255 255 255 / .75); }
 .promo-after .af-btns { grid-template-columns: 1fr; }
 .promo-after .promo-x .px-x { opacity: 1; }
+
+/* 賽後彈出視窗：各組冠軍榮譽卡（左右掃） */
+.pa-champs { margin-bottom: var(--s3); }
+.pa-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); margin-bottom: var(--s2); color: #fff; }
+.pa-head b { font-size: 18px; font-weight: 800; }
+.pa-head span { font-size: 12px; color: rgb(255 255 255 / .7); }
+.pa-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pa-strip::-webkit-scrollbar { display: none; }
+.pa-strip img { flex: 0 0 82%; width: 82%; height: auto; aspect-ratio: 4 / 5; scroll-snap-align: center; border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .5); background: #12161c; }
+@media (max-height: 760px) { .pa-strip img { flex-basis: 62%; width: 62%; } }
+.promo-after .promo-wrap { max-height: calc(100dvh - 32px); overflow-y: auto; scrollbar-width: none; }
+
+/* 首頁團體冠軍卡（邀請卡款式：深紫底、校徽淡印、金色框） */
+.card.tc-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; text-decoration: none; color: #fff;
+  background: radial-gradient(120% 80% at 50% 0%, rgb(246 197 68 / .16), transparent 60%), linear-gradient(170deg, #2a2560, #16133a 70%); }
+.card.tc-card::before { background: var(--crest, none) center / 34% repeat; opacity: .07; }
+.tc-kick { font-size: 13px; font-weight: 800; color: #2a1e00; background: var(--gold); border-radius: var(--r-pill); padding: 3px 12px; }
+.tc-crest { display: grid; place-items: center; width: 112px; height: 112px; margin-top: 6px; border-radius: 24px; background: #fff; border: 4px solid var(--gold); box-shadow: 0 0 30px rgb(246 197 68 / .35); }
+.tc-crest img { width: 88px; height: 88px; object-fit: contain; }
+.tc-crest b { color: #16133a; font-size: 26px; font-weight: 900; }
+.tc-cat { font-size: 14px; font-weight: 800; border-radius: var(--r-pill); padding: 2px 12px; margin-top: 4px; background: rgb(255 255 255 / .12); }
+.card.tc-card.m .tc-cat { color: #9cc9ff; } .card.tc-card.f .tc-cat { color: #ffa9c9; }
+.tc-school { font-size: 26px; font-weight: 900; line-height: 1.2; }
+.tc-score { display: flex; align-items: baseline; gap: 8px; color: var(--gold); }
+.tc-score small { font-size: 13px; font-weight: 700; color: rgb(255 255 255 / .75); }
+.tc-score b { font-size: 34px; font-weight: 800; }
+.tc-note { font-size: 11px; color: rgb(255 255 255 / .55); }

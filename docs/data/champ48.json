@@ -1,0 +1,24 @@
+{
+ "_note": "第 48 屆賽後首頁：cards＝個人冠軍榮譽卡圖片（docs/img/champ48/，宣傳/製圖材料/tools/champ_cards.py 產生；只收有清楚比賽相片的冠軍，男E、女D、女E 未有合適相片）；teams＝大會公佈團體冠軍（學校簡稱、分數）。",
+ "cards": [
+  {"cat": "MA", "img": "img/champ48/MA.jpg", "name": "李汶健"},
+  {"cat": "FA", "img": "img/champ48/FA.jpg", "name": "黃霈瑜"},
+  {"cat": "MB", "img": "img/champ48/MB.jpg", "name": "黃昇濠"},
+  {"cat": "FB", "img": "img/champ48/FB.jpg", "name": "陳思穎"},
+  {"cat": "MC", "img": "img/champ48/MC.jpg", "name": "趙梓昊"},
+  {"cat": "FC", "img": "img/champ48/FC.jpg", "name": "呂樂瑤"},
+  {"cat": "MD", "img": "img/champ48/MD.jpg", "name": "陳浩睿"}
+ ],
+ "teams": [
+  {"cat": "MA", "abbr": "YW", "score": 51},
+  {"cat": "FA", "abbr": "HK", "score": 33},
+  {"cat": "MB", "abbr": "HK", "score": 30},
+  {"cat": "FB", "abbr": "HK", "score": 26},
+  {"cat": "MC", "abbr": "PV", "score": 53},
+  {"cat": "FC", "abbr": "HK", "score": 37},
+  {"cat": "MD", "abbr": "FK", "score": 29},
+  {"cat": "FD", "abbr": "KP", "score": 20},
+  {"cat": "ME", "abbr": "CDBYW", "score": 52},
+  {"cat": "FE", "abbr": "KP", "score": 43}
+ ]
+}
