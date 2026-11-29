@@ -1830,5 +1830,11 @@ def test_official_results_page(page):
     no_hscroll(page)
     page.click('.cats [data-c="MD"]')
     expect(page.locator(".board .row")).to_have_count(len(off["categories"]["MD"]))
-    page.click('.seg [data-v="team"]')
-    expect(page.locator(".board .row")).to_have_count(len(off["teams"]))
+    page.click('.seg [data-v="team"]')          # 團體賽：各校按章程計分（D 組每隊 4 人）
+    by = {}
+    for r in off["categories"]["MD"]: by.setdefault(r["a"], []).append(r["p"])
+    scored = sorted((sum(sorted(v)[:4]), min(v), a) for a, v in by.items() if len(v) >= 4)
+    expect(page.locator(".board .row")).to_have_count(len(scored))
+    champ = next(t for t in off["teams"] if t["cat"] == "MD")
+    assert scored[0][2] == champ["abbr"] and scored[0][0] == champ["score"]
+    expect(page.locator(".board .row").first).to_contain_text(str(champ["score"]))

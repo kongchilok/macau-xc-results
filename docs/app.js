@@ -96,7 +96,7 @@
       lvTitle: (n) => `第${n}屆即時成績`, lvGo: "即時成績", lvLive: "直播中", lvDemo: "示範重播", lvNote: "非官方即時紀錄：由工作人員於終點人手輸入，或有錯漏；名次及成績以教育及青年發展局公布為準。",
       paTitle: (n) => `第${n}屆各組冠軍`, paSwipe: "左右掃看更多", paAlt: (c, n) => `${c}冠軍 ${n}`, tcKick: (n) => `第${n}屆・團體冠軍`, tcScore: "團體分數", tcNote: "按大會公佈",
       afTitle: (n) => `第${n}屆學界越野跑 完滿結束`, afSub: "多謝參與！輸入號碼布及姓名即可查詢", afCert: "查完賽紀念卡", afCertSub: "按大會成績・名次及時間・可匯出", afPhoto: "查比賽相片", afPhotoSub: "找出有你號碼布的相片・免費下載",
-      ofTitle: (n) => `第${n}屆成績公佈`, ofNote: "按大會公佈的成績整理（非官方）；正式成績以教育及青年發展局公布為準。", ofTeamNote: "團體冠軍按大會公佈。",
+      ofTitle: (n) => `第${n}屆成績公佈`, ofNote: "按大會公佈的成績整理（非官方）；正式成績以教育及青年發展局公布為準。", ofTeamNote: "團體冠軍按大會公佈。", ofTeamMeta: (k, n) => `${k} 隊計分・每隊計 ${n} 人`, ofOffScore: (x) => `大會公佈 ${x} 分`, ofTeamNote2: (k, n) => `按章程以大會公佈的個人名次計算：每隊首 ${n} 名完成者名次相加，少者勝；同分比較首名隊員名次。另有 ${k} 間學校完成人數不足 ${n} 人，不計團體分。非官方計算，團體獎以大會公佈為準。`,
       lvClosed: "比賽已完成，即時排名已關閉。名次及成績以教育及青年發展局公布的官方成績為準；完賽紀念卡已按大會公布的成績更新。",
       lvDemoNote: (n) => `示範重播：以第${n}屆的官方成績模擬即時更新，並非今屆賽果。`, lvWait: "比賽尚未開始，開賽後本頁會自動更新。", lvReady: "未開始", lvRunning: "進行中", lvDone: "已完成",
       lvElapsed: "比賽用時", lvCutoff: "距達標時間", lvCutoffOver: "已到達標時間", lvHeat: (h, n) => `第 ${h} 組（共 ${n} 組）`,
@@ -229,7 +229,7 @@
       lvTitle: (n) => `Edition ${n} live results`, lvGo: "Live results", lvLive: "Live", lvDemo: "Demo replay", lvNote: "Unofficial live record entered by hand at the finish and may contain errors. Official results from DSEDJ prevail.",
       paTitle: (n) => `Edition ${n} category winners`, paSwipe: "Swipe for more", paAlt: (c, n) => `${c} winner ${n}`, tcKick: (n) => `Edition ${n} · Team champions`, tcScore: "Team score", tcNote: "As announced by the organiser",
       afTitle: (n) => `Edition ${n} is complete`, afSub: "Thank you for taking part! Look up with your bib number and name.", afCert: "Finisher card", afCertSub: "Official place and time, ready to save", afPhoto: "Race photos", afPhotoSub: "Find photos showing your bib, free to download",
-      ofTitle: (n) => `Edition ${n} results`, ofNote: "Compiled from the results announced by the organiser (unofficial). Official results from DSEDJ prevail.", ofTeamNote: "Team champions as announced by the organiser.",
+      ofTitle: (n) => `Edition ${n} results`, ofNote: "Compiled from the results announced by the organiser (unofficial). Official results from DSEDJ prevail.", ofTeamNote: "Team champions as announced by the organiser.", ofTeamMeta: (k, n) => `${k} teams scored · ${n} runners each`, ofOffScore: (x) => `Official: ${x}`, ofTeamNote2: (k, n) => `Calculated from the official individual places: the first ${n} finishers of each school are added; lowest wins; ties go to the better first runner. ${k} more schools had fewer than ${n} finishers and are not scored. Unofficial; team awards as announced by the organiser.`,
       lvClosed: "The race is over and live rankings are closed. Official results from DSEDJ prevail; finisher cards now use the results announced by the organiser.",
       lvDemoNote: (n) => `Demo replay of edition ${n} official results, not this year's race.`, lvWait: "The race has not started. This page updates automatically.", lvReady: "Not started", lvRunning: "Running", lvDone: "Finished",
       lvElapsed: "Elapsed", lvCutoff: "To cut-off", lvCutoffOver: "Cut-off reached", lvHeat: (h, n) => `Heat ${h} of ${n}`,
@@ -1844,12 +1844,26 @@
             <span class="tm">${fmtMs(r.t)}${r.p > 1 && lead ? `<span class="gap">+${fmtMs(r.t - lead)}</span>` : ""}</span></${tag}>`;
         }).join("")}</div>`;
     } else {
-      body = `<div class="board-head"><h2>${t("teamChamps")}</h2><span class="meta">${t("edition", ed)}</span></div>
-        <div class="board">${(O.teams || []).map((x) => { const zh = zhOfAbbr(x.abbr); return `<a class="row cr" href="${schoolHref(zh)}">
-          <span class="rank ${x.cat[0] === "M" ? "m" : "f"} cat-rank">${catLabel(x.cat)}</span>${crest(zh, "sm")}
-          <span style="min-width:0"><div class="nm">${esc(school(zh))}</div><div class="sch">${esc(catLong(x.cat))}</div></span>
-          <span class="tm">${x.score}<span class="gap">${esc(t("tcScore"))}</span></span></a>`; }).join("")}</div>
-        <p class="muted-note">${esc(t("ofTeamNote"))}</p>`;
+      // 章程 5.8：A、B 組每隊 5 人、C、D、E 組每隊 4 人完成才計分；團體分＝個人總名次相加，少者勝；同分比較首名隊員名次
+      const g = cat[0], rows = O.categories[cat] || [], n = { A: 5, B: 5, C: 4, D: 4, E: 4 }[cat[1]];
+      const by = new Map();
+      for (const r of rows) { if (!by.has(r.a)) by.set(r.a, []); by.get(r.a).push(r.p); }
+      const teams = [...by].filter(([, v]) => v.length >= n).map(([a, v]) => { const sc = v.sort((x, y) => x - y).slice(0, n); return { a, sc, score: sc.reduce((x, y) => x + y, 0), first: sc[0] }; })
+        .sort((x, y) => x.score - y.score || x.first - y.first);
+      const off = (O.teams || []).find((x) => x.cat === cat);
+      const catBtns = (letters) => letters.split("").map((l) => `<button class="${cat === g + l ? "on" : ""}" data-c="${g + l}">${l}</button>`).join("");
+      body = `<div class="filters">
+          <div class="toggle"><button class="m ${g === "M" ? "on" : ""}" data-g="M">${t("male")}</button><button class="f ${g === "F" ? "on" : ""}" data-g="F">${t("female")}</button></div>
+          <div class="cats"><span class="grp">${t("secondary")}</span>${catBtns("ABC")}<span class="grp">${t("primary")}</span>${catBtns("DE")}</div></div>
+        <div class="board-head"><h2>${esc(catLong(cat))}・${t("team")}</h2><span class="meta">${esc(t("ofTeamMeta", teams.length, n))}</span></div>
+        <div class="board">${teams.map((x, i) => {
+          const zh = zhOfAbbr(x.a), champ = i === 0 && off && off.abbr === x.a, diff = champ && off.score !== x.score;
+          return `<a class="row cr" href="${schoolHref(zh)}">
+            <span class="rank ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</span>${crest(zh, "sm")}
+            <span style="min-width:0"><div class="nm">${esc(school(zh))}</div><div class="sch num">${x.sc.join(" + ")}</div></span>
+            <span class="tm">${x.score}${diff ? `<span class="gap">${esc(t("ofOffScore", off.score))}</span>` : ""}</span></a>`;
+        }).join("")}</div>
+        <p class="muted-note">${esc(t("ofTeamNote2", by.size - teams.length, n))}</p>`;
     }
     view.innerHTML = `<h1 class="page-title">${esc(t("ofTitle", ed))}</h1>
       <p class="lv-note">${esc(t("ofNote"))}</p>
