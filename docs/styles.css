@@ -1034,3 +1034,9 @@ a.medal:hover { background: var(--surface-2); }
 .tc-score small { font-size: 13px; font-weight: 700; color: rgb(255 255 255 / .75); }
 .tc-score b { font-size: 34px; font-weight: 800; }
 .tc-note { font-size: 11px; color: rgb(255 255 255 / .55); }
+
+/* 相片大圖：匯出專屬成績卡（相片＋成績） */
+.pc-btn { display: grid; gap: 2px; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; border-radius: 14px; background: var(--gold); color: #2a1e00; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; }
+.pc-btn small { font-size: 12px; font-weight: 700; opacity: .8; }
+.pc-btn:active { filter: brightness(.94); }
+.pc-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

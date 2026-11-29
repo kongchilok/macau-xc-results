@@ -131,7 +131,21 @@
     return model !== name && model in c ? model : name;
   };
   const clockOff = (cam) => (st.clock && Number(st.clock[clockKey(cam)])) || 0;
-  const fmtOff = (s) => s === 0 ? "準確" : `${s > 0 ? "快" : "慢"} ${Math.floor(Math.abs(s) / 60) ? `${Math.floor(Math.abs(s) / 60)} 分 ` : ""}${Math.abs(s) % 60} 秒`;
+  const fmtOff = (s) => {
+    if (s === 0) return "準確";
+    const a = Math.abs(s), h = Math.floor(a / 3600), m = Math.floor(a % 3600 / 60);
+    return `${s > 0 ? "快" : "慢"} ${h ? `${h} 小時 ` : ""}${h || m ? `${m} 分 ` : ""}${a % 60} 秒`;
+  };
+  // 相機時間誤差（秒；正數＝相機快）：camMs＝時鐘相的相機時間，seen＝相中時鐘的時分秒（澳門時間），now＝現在
+  // 時鐘相的實際拍攝時刻＝不遲於 now（容許 2 分鐘）、時分秒等於 seen 的最近一個時刻；誤差超過一日則回傳 null
+  function clockOffset(camMs, seen, now) {
+    const DAY = 86400000, today = new Date(now).toLocaleDateString("en-CA", { timeZone: "Asia/Macau" });
+    let real = Date.parse(`${today}T${seen}+08:00`);
+    while (real > now + 120000) real -= DAY;
+    const off = Math.round((camMs - real) / 1000);
+    return Math.abs(off) <= 86400 ? off : null;
+  }
+  window.XC_clockOffset = clockOffset;   // 只供測試
 
   /* ---------- 略過已上載：同一張相片（拍攝時間＋檔案大小＋檔名）不會上載兩次 ---------- */
   // 預先壓縮的相片用原檔大小及原檔名（不計副檔名）：同一張相經電腦壓縮或直接揀原相上載，都當作同一張
@@ -611,7 +625,6 @@
   /* ---------- 相機時間校正 ----------
      用相機影一張本頁的大時鐘（手機時間）→ 揀這張相片 → 輸入相中時鐘顯示的時間 → 相片 EXIF 時間減去該時間＝相機誤差
      iPhone 的時間輸入不支援秒，所以改用數字輸入（081048 或 8:10:48） */
-  const macauDate = (ms) => new Date(ms).toLocaleDateString("en-CA", { timeZone: "Asia/Macau" });
   const hms = (ms) => new Date(ms).toLocaleTimeString("zh-HK", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Macau" });
   function parseHms(s) {
     const t = String(s).trim();
@@ -675,11 +688,10 @@
     if (!calib) { msg.textContent = "請先揀相機影的時鐘相片。"; return; }
     const seen = parseHms($("#clockSeen").value);
     if (!seen) { msg.textContent = "請輸入相中時鐘顯示的時間，例如 081048 或 8:10:48。"; return; }
-    let diff = calib.ms - Date.parse(`${macauDate(calib.ms)}T${seen}+08:00`);
-    const DAY = 86400000;
-    while (diff > DAY / 2) diff -= DAY;
-    while (diff < -DAY / 2) diff += DAY;
-    const off = Math.round(diff / 1000), name = camName(calib.cam);
+    // 相中時鐘只有時分秒、沒有日期：取「不遲於現在」最近的一次（時鐘相通常在校正前不久拍攝）。
+    // 舊做法把誤差限在 ±12 小時，相機時區設錯（例如快 13 小時）會被算成慢 11 小時、拍攝時間錯一日（第 48 屆即如此）
+    const off = clockOffset(calib.ms, seen, window.XC_NOW || Date.now()), name = camName(calib.cam);
+    if (off == null) { msg.textContent = "相機時間與時鐘相差超過一日，請先在相機設定正確日期及時間，再重新影時鐘。"; return; }
     st.clock = { ...(st.clock || {}), [name]: off }; save();
     renderClockList(); clockLabel();
     msg.textContent = "儲存中……";

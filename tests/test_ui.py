@@ -36,8 +36,8 @@ def page(browser, base_url):
             return route.fulfill(status=200, content_type="application/json", body=json.dumps([{"cat": "FC", "n": 1, "at": "2026-11-29T12:00:00Z"}]))
         if "/rpc/xc_live_cert_lookup" in req.url:
             q = json.loads(req.post_data or "{}")
-            hit = q.get("p_bib") == 24 and "".join((q.get("p_name") or "").split()) == "李蕙伃"
-            body = json.dumps({"cat": "FC", "heat": 1, "abbr": "CDSJ5", "pid": "p46FD022", "name": "李蕙伃", "place": 3, "time_ms": 552400,
+            hit = q.get("p_bib") == 24 and "".join((q.get("p_name") or "").split()) == "何思穎"
+            body = json.dumps({"cat": "FC", "heat": 1, "abbr": "CDSJ5", "pid": "p46FD022", "name": "何思穎", "place": 3, "time_ms": 552400,
                                "finishers": 31, "released_at": "2026-11-29T12:00:00Z"} if hit else None)
             # 小學組（大會公佈頭十名）：沒有時間；finishers 只是開放人數，不應顯示為完賽人數
             if q.get("p_bib") == 301 and q.get("p_name") == "測試小":
@@ -728,10 +728,10 @@ def live(browser, base_url):
               {"bib": 1012, "cat": "MA", "heat": None, "abbr": "HK", "pid": None, "name": "測試乙", "seq": 1},
               {"bib": 1003, "cat": "MA", "heat": None, "abbr": "YW", "pid": PRED_MA_TOP, "name": None, "seq": 2},
               {"bib": 2001, "cat": "FB", "heat": None, "abbr": "HK", "pid": None, "name": None},
-              # 男C 分組（第 48 屆實際號碼：C1 陳浩天 405；C2 羅焯饒 7）
-              {"bib": 405, "cat": "MC", "heat": 1, "abbr": "IV", "pid": None, "name": "陳浩天"},
+              # 男C 分組（第 48 屆實際號碼：C1 張子軒 405；C2 梁卓朗 7）
+              {"bib": 405, "cat": "MC", "heat": 1, "abbr": "IV", "pid": None, "name": "張子軒"},
               {"bib": 40, "cat": "MC", "heat": 1, "abbr": "IV", "pid": None, "name": "測試丙"},
-              {"bib": 7, "cat": "MC", "heat": 2, "abbr": "CAM", "pid": None, "name": "羅焯饒"}]
+              {"bib": 7, "cat": "MC", "heat": 2, "abbr": "CAM", "pid": None, "name": "梁卓朗"}]
     db["roster"] = roster
     email = "helper@example.invalid"
     user = {"id": "u1", "aud": "authenticated", "role": "authenticated", "email": email, "app_metadata": {}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"}
@@ -1234,7 +1234,7 @@ def test_live_admin_heats_and_full_bibs(live):
     page.click('#pad [data-k="0"]')
     expect(page.locator("#who")).to_contain_text("測試丙")          # 40 完全相符，不會誤配 405
     page.click('#pad [data-k="5"]')
-    expect(page.locator("#who")).to_contain_text("陳浩天")
+    expect(page.locator("#who")).to_contain_text("張子軒")
     page.click('#pad [data-k="del"]'); page.click('#pad [data-k="del"]'); page.click('#pad [data-k="del"]')
     page.click('#pad [data-k="7"]')
     expect(page.locator("#who")).to_contain_text("屬男C 第 2 組")
@@ -1243,7 +1243,7 @@ def test_live_admin_heats_and_full_bibs(live):
     _type_bib(page, 405)
     _until(page, lambda: len(_passes(page, 405)) == 1)
     r = _passes(page, 405)[0]
-    assert r["cat"] == "MC" and r["heat"] == 1 and r["name"] == "陳浩天"
+    assert r["cat"] == "MC" and r["heat"] == 1 and r["name"] == "張子軒"
 
 
 def test_live_admin_first_lap_bubbles(live):
@@ -1359,7 +1359,7 @@ def test_live_practice_real_roster_when_logged_in(live):
     page.click("#startBtn")
     _type_bib(page, 405)
     expect(page.locator("#list.runners li[data-key]")).to_have_count(1)
-    expect(page.locator("#list.runners")).to_contain_text("陳浩天")
+    expect(page.locator("#list.runners")).to_contain_text("張子軒")
     assert not page.db["entries"]   # 練習模式不寫入資料庫
 
 
@@ -1416,7 +1416,7 @@ def test_live_admin_reset_key_hide_pad_no_zoom(live):
     page.select_option("#grp", "MC|1")
     for ch in "405":
         page.click(f'#pad [data-k="{ch}"]')
-    expect(page.locator("#who")).to_contain_text("陳浩天")
+    expect(page.locator("#who")).to_contain_text("張子軒")
     page.click('#pad [data-k="del"]')
     expect(page.locator("#bib")).to_have_text("")
     expect(page.locator("#who")).to_contain_text("男C 第 1 組 共 2 人")
@@ -1469,9 +1469,9 @@ def test_finisher_card_lookup_and_export(page):
     go(page, "#/cert")
     expect(page.locator("h1")).to_contain_text("完賽紀念卡")
     expect(page.locator("#ctCats")).to_contain_text("女C")
-    page.fill("#ctBib", "24"); page.fill("#ctName", "李蕙仔"); page.click(".ct-go")
+    page.fill("#ctBib", "24"); page.fill("#ctName", "何思頴"); page.click(".ct-go")
     expect(page.locator("#ctOut")).to_contain_text("找不到紀錄")
-    page.fill("#ctName", "李 蕙伃"); page.click(".ct-go")
+    page.fill("#ctName", "何 思穎"); page.click(".ct-go")
     res = page.locator(".ct-res")
     expect(res).to_contain_text("女子C組")
     expect(res).to_contain_text("第 3 名")
@@ -1582,7 +1582,7 @@ def test_preview_school_roster(live):
     expect(page.locator(".pv-sch")).to_have_count(n_sch)
     iv = page.locator(".pv-sch", has_text="青洲")
     iv.locator("summary").click()
-    expect(iv).to_contain_text("陳浩天")
+    expect(iv).to_contain_text("張子軒")
     expect(iv).to_contain_text("C1")
     n0 = page.db.get("roster_calls", 0)
     page.click("#pvRefresh")

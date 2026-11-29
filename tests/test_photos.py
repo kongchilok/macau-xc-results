@@ -69,13 +69,13 @@ def pub(browser, base_url):
             return route.fulfill(status=204, body="", headers=CORS)
         if "/rpc/xc_photo_lookup" in u:
             q = json.loads(req.post_data or "{}"); calls.append(q)
-            hit = q.get("p_event") == "48" and q.get("p_bib") == 24 and "".join((q.get("p_name") or "").split()) == "李蕙伃"
+            hit = q.get("p_event") == "48" and q.get("p_bib") == 24 and "".join((q.get("p_name") or "").split()) == "何思穎"
             return route.fulfill(status=200, content_type="application/json", body=json.dumps(PUBLIC if hit else []), headers=CORS)
         if "/storage/v1/object/public/xc-photos/" in u:
             return route.fulfill(status=200, content_type="image/webp", body=_webp(), headers=CORS)
         if "/rpc/xc_live_cert_lookup" in u:
             return route.fulfill(status=200, content_type="application/json", headers=CORS,
-                                 body=json.dumps({"cat": "FC", "heat": 1, "abbr": "CDSJ5", "pid": "p46FD022", "name": "李蕙伃", "place": 3, "time_ms": 552400, "finishers": 31, "released_at": "2026-11-29T12:00:00Z"}))
+                                 body=json.dumps({"cat": "FC", "heat": 1, "abbr": "CDSJ5", "pid": "p46FD022", "name": "何思穎", "place": 3, "time_ms": 552400, "finishers": 31, "released_at": "2026-11-29T12:00:00Z"}))
         if "/rpc/" in u:
             return route.fulfill(status=200, content_type="application/json", body="[]", headers=CORS)
         return route.fulfill(status=200, content_type="application/json", body="[]", headers=CORS)
@@ -100,11 +100,28 @@ def test_photos_page_needs_bib_and_name(pub):
     expect(page.locator(".back-btn, .back")).to_have_count(1)
     page.click(".ct-go")
     expect(page.locator("#phOut .banner")).to_contain_text("請輸入號碼布及姓名")
-    page.fill("#phBib", "24"); page.fill("#phName", "李蕙仔")   # 一字之差
+    page.fill("#phBib", "24"); page.fill("#phName", "何思頴")   # 一字之差
     page.click(".ct-go")
     expect(page.locator("#phOut .banner")).to_contain_text("暫時未有你的相片")
     expect(page.locator(".ph-tile")).to_have_count(0)
-    assert page.calls[-1] == {"p_event": "48", "p_bib": 24, "p_name": "李蕙仔"}
+    assert page.calls[-1] == {"p_event": "48", "p_bib": 24, "p_name": "何思頴"}
+    no_hscroll(page)
+
+
+def test_photos_results_card(pub):
+    """專屬成績卡：相片大圖下有「匯出專屬成績卡」（用同一號碼布＋姓名查紀念卡成績）；橫相匯出 1080×1350，檔名含姓名及相片編號"""
+    page = pub
+    go(page, "#/photos")
+    page.fill("#phBib", "24"); page.fill("#phName", "何思穎")
+    page.click(".ct-go")
+    page.click(".ph-tile >> nth=0")
+    expect(page.locator("#phCard")).to_be_visible()
+    expect(page.locator("#phCard")).to_contain_text("匯出專屬成績卡")
+    page.click("#phCard")
+    expect(page.locator("#cmSave")).not_to_have_attribute("aria-disabled", "true", timeout=15000)
+    size = page.evaluate("""() => { const i = [...document.querySelectorAll('.card-modal .cm-img img')].pop(); return [i.naturalWidth, i.naturalHeight]; }""")
+    assert size == [1080, 1350], size
+    assert page.get_attribute("#cmSave", "download") == "何思穎_第48屆成績卡_aaaaaaaa.png"
     no_hscroll(page)
 
 
@@ -112,11 +129,11 @@ def test_photos_page_counts_usage_anonymously(pub):
     """匿名統計：查詢／找到／下載各送一次 +1；只送事件、動作及隨機裝置編號（不送號碼布、姓名）；同一瀏覽器裝置編號不變"""
     page = pub
     go(page, "#/photos")
-    page.fill("#phBib", "24"); page.fill("#phName", "李蕙仔")
+    page.fill("#phBib", "24"); page.fill("#phName", "何思頴")
     page.click(".ct-go")
     expect(page.locator(".ph-thx")).to_be_visible()
     page.click("#phThxClose")
-    page.fill("#phName", "李蕙伃")
+    page.fill("#phName", "何思穎")
     page.click(".ct-go")
     expect(page.locator(".ph-tile")).to_have_count(2)
     page.click(".ph-tile >> nth=0")
@@ -133,7 +150,7 @@ def test_photos_page_counts_usage_anonymously(pub):
 def test_photos_page_shows_and_downloads(pub):
     page = pub
     go(page, "#/photos")
-    page.fill("#phBib", "24"); page.fill("#phName", "李 蕙伃")
+    page.fill("#phBib", "24"); page.fill("#phName", "何 思穎")
     page.click(".ct-go")
     expect(page.locator(".ph-tile")).to_have_count(2)
     expect(page.locator(".ph-bar b")).to_contain_text("找到 2 張相片")
@@ -161,7 +178,7 @@ def test_photos_links_and_cert_handoff(pub):
     go(page, "#/preview")
     expect(page.locator(".link-row a[href='#/photos']")).to_have_count(1)
     go(page, "#/cert")
-    page.fill("#ctBib", "24"); page.fill("#ctName", "李蕙伃")
+    page.fill("#ctBib", "24"); page.fill("#ctName", "何思穎")
     page.click(".ct-go")
     page.click("#ctPhotos")
     # 由紀念卡進入：自動帶入剛才的號碼布及姓名並查詢
@@ -186,9 +203,9 @@ def adm(browser, base_url):
           "ai": True, "auto": False, "watermark": None, "hints": [], "near": [], "store": [], "clock": {}, "reclock": [],
           "photo_cfg": {"url": "https://photostest.supabase.co", "key": "sb_publishable_phtest"}}   # ai：site.json 的 photo_ai（正式預設 false＝人手標）
     # photo_cfg：site.json 的 photos（相片檔案所在的獨立相片專案；None＝沿用主專案 storage）
-    roster = [{"bib": 24, "cat": "FC", "heat": 1, "abbr": "CDSJ5", "name": "李蕙伃"},
-              {"bib": 405, "cat": "MC", "heat": 1, "abbr": "IV", "name": "陳浩天"},
-              {"bib": 7, "cat": "MC", "heat": 2, "abbr": "CAM", "name": "羅焯饒"}]
+    roster = [{"bib": 24, "cat": "FC", "heat": 1, "abbr": "CDSJ5", "name": "何思穎"},
+              {"bib": 405, "cat": "MC", "heat": 1, "abbr": "IV", "name": "張子軒"},
+              {"bib": 7, "cat": "MC", "heat": 2, "abbr": "CAM", "name": "梁卓朗"}]
     email = "helper@example.invalid"
     user = {"id": "u1", "aud": "authenticated", "role": "authenticated", "email": email, "app_metadata": {}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"}
 
@@ -386,7 +403,7 @@ def test_photo_admin_review_approve_and_remove(adm, tmp_path):
     expect(page.locator("#whoList")).to_contain_text("999 不在名單")
     expect(page.locator("#approve")).to_be_disabled()
     page.fill("#bibsIn", "7 24")
-    expect(page.locator("#whoList")).to_contain_text("羅焯饒")
+    expect(page.locator("#whoList")).to_contain_text("梁卓朗")
     expect(page.locator("#whoList .who-warn")).to_have_count(1)   # 7 號該時段不在跑道上
     page.click("#approve")                                         # 第一次：頁面內提示，不公開
     expect(page.locator("#approve")).to_have_text("仍然公開（再按一次）")
@@ -472,6 +489,7 @@ def test_photo_admin_camera_clock(adm, tmp_path):
     page.set_input_files("#clockFile", [str(shot)])
     expect(page.locator("#clockInfo")).to_contain_text("Canon EOS R6")
     expect(page.locator("#clockInfo")).to_contain_text("08:10:00")
+    page.evaluate("window.XC_NOW = Date.parse('2026-11-29T08:15:00+08:00')")   # 校正時刻（時鐘相不遲於此）
     page.fill("#clockSeen", "12:34")
     page.click("#clockApply")
     expect(page.locator("#clockMsg")).to_contain_text("例如 081048")
@@ -509,16 +527,38 @@ def test_photo_admin_clock_formats_and_midnight(adm, tmp_path):
     a = tmp_path / "a.jpg"; a.write_bytes(_jpeg(1200, 800, "2026:11:29 08:10:00", (0, 0, 0), "Sony ILCE-7M4"))
     page.set_input_files("#clockFile", [str(a)])
     expect(page.locator("#clockInfo")).to_contain_text("Sony ILCE-7M4")
+    page.evaluate("window.XC_NOW = Date.parse('2026-11-29T08:15:00+08:00')")   # 校正時刻（時鐘相不遲於此）
     page.fill("#clockSeen", "8:11:30")
     page.click("#clockApply")
     expect(page.locator("#clockMsg")).to_contain_text("慢 1 分 30 秒")
     b = tmp_path / "b.jpg"; b.write_bytes(_jpeg(1200, 800, "2026:11:30 00:00:05", (0, 0, 0), "Nikon Z 6_2"))
     page.set_input_files("#clockFile", [str(b)])
     expect(page.locator("#clockInfo")).to_contain_text("Nikon Z 6_2")
+    page.evaluate("window.XC_NOW = Date.parse('2026-11-30T00:01:00+08:00')")   # 校正時刻（時鐘相不遲於此）
     page.fill("#clockSeen", "235955")
     page.click("#clockApply")
     expect(page.locator("#clockMsg")).to_contain_text("快 10 秒")
     expect(page.locator("#clockList li")).to_have_count(2)
+
+
+def test_photo_admin_clock_over_12_hours(adm, tmp_path):
+    """第 48 屆實例：相機時區設錯、快 12 小時 58 分 13 秒；舊做法限 ±12 小時會算成慢 11 小時（拍攝時間錯一日）。
+    現改為取「不遲於現在」最近的一次；相差超過一日則提示先設定相機日期"""
+    page = adm
+    _login(page)
+    page.click("#clockBtn")
+    a = tmp_path / "a.jpg"; a.write_bytes(_jpeg(1200, 800, "2026:11:29 21:08:13", (0, 0, 0), "SONY ILCE-7M3"))
+    page.set_input_files("#clockFile", [str(a)])
+    expect(page.locator("#clockInfo")).to_contain_text("SONY ILCE-7M3")
+    page.evaluate("window.XC_NOW = Date.parse('2026-11-29T08:15:00+08:00')")
+    page.fill("#clockSeen", "08:10:00")
+    page.click("#clockApply")
+    expect(page.locator("#clockMsg")).to_contain_text("快 12 小時 58 分 13 秒")
+    assert page.db["clock"] == {"SONY ILCE-7M3": 46693}
+    # 直接核對計算：慢 13 小時、相差超過一日
+    f = "(c, s, n) => window.XC_clockOffset(Date.parse(c), s, Date.parse(n))"
+    assert page.evaluate(f"({f})('2026-11-28T19:10:00+08:00', '08:10:00', '2026-11-29T08:20:00+08:00')") == -46800
+    assert page.evaluate(f"({f})('2026-11-27T08:10:00+08:00', '08:10:00', '2026-11-29T08:20:00+08:00')") is None
 
 
 def test_photo_admin_manual_mode_upload(adm, tmp_path):
@@ -558,7 +598,7 @@ def test_photo_admin_manual_tag_hints_and_next(adm, tmp_path):
     chips = page.locator("#hints [data-add]")
     expect(chips).to_have_count(2)                       # 999 不在名單，不提示
     expect(chips.first).to_contain_text("405")
-    expect(chips.first).to_contain_text("陳浩天")
+    expect(chips.first).to_contain_text("張子軒")
     expect(chips.first).to_contain_text("相片前 1 秒衝線")
     expect(chips.nth(1)).to_contain_text("中途經過")
     expect(page.locator("#hints")).to_contain_text("男C C1、男C C2")
@@ -771,7 +811,7 @@ def test_photo_admin_prefills_computer_bib_scan(adm, tmp_path):
     expect(page.locator("#hints [data-add='7']")).to_have_count(0)
     maybe = page.locator("#hints [data-add='24']")
     expect(maybe).to_contain_text("可能（不肯定）")
-    expect(maybe).to_contain_text("李蕙伃")
+    expect(maybe).to_contain_text("何思穎")
     maybe.click()
     expect(page.locator("#bibsIn")).to_have_value("405 24")
     page.press("#bibsIn", "Enter")
@@ -841,6 +881,7 @@ def test_photo_admin_clock_shared_serial_and_fix_uploaded(adm, tmp_path):
     shot = tmp_path / "clock.jpg"; shot.write_bytes(_jpeg(1200, 800, "2026:11:29 08:10:00", (0, 0, 0), "Canon EOS R6", "55999999"))
     page.set_input_files("#clockFile", [str(shot)])
     expect(page.locator("#clockInfo")).to_contain_text("Canon EOS R6 #999999")
+    page.evaluate("window.XC_NOW = Date.parse('2026-11-29T08:15:00+08:00')")   # 校正時刻（時鐘相不遲於此）
     page.fill("#clockSeen", "081012")
     page.click("#clockApply")
     expect(page.locator("#clockMsg")).to_contain_text("慢 12 秒")

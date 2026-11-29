@@ -128,7 +128,7 @@
       phBtn: "比賽相片", phTitle: (n) => `第${n}屆比賽相片`,
       phNote: "非官方相片，由網站管理員於比賽當日拍攝。輸入號碼布及姓名，即可找到有你號碼布的相片並下載；相片號碼布由電腦辨識，可能有遺漏或錯誤。",
       phNeed: "請輸入號碼布及姓名。", phNone: "暫時未有你的相片：請檢查號碼布及姓名；相片於賽後陸續上載，可稍後按「更新」。",
-      phThxTitle: "感謝參與！", phThx: "暫時未找到你的相片。相片由電腦辨識號碼布，未能辨識的會再人手整理及陸續上載，請稍後再來查看。多謝你今日全力完成比賽，辛苦了！",
+      pcBtn: "匯出專屬成績卡", pcSub: "這張相片＋你的名次及時間", phThxTitle: "感謝參與！", phThx: "暫時未找到你的相片。相片由電腦辨識號碼布，未能辨識的會再人手整理及陸續上載，請稍後再來查看。多謝你今日全力完成比賽，辛苦了！",
       phCount: (n) => `找到 ${n} 張相片`, phOpen: (i, n) => `相片 ${i}／${n}`, phDl: "下載相片", phPrev: "上一張", phNext: "下一張",
       phRemove: "申請移除此相片", phCode: (c) => `相片編號 ${c}（申請移除時請填寫）`, phExpired: "相片保留至 2027 年 8 月 31 日，現已下架。",
       phKeep: "相片保留至 2027 年 8 月 31 日。", phUse: "相片供運動員及其家人使用；轉載須保留水印，商業使用須先取得同意。", phFail: "未能載入相片，請稍後再試。",
@@ -260,7 +260,7 @@
       phBtn: "Race photos", phTitle: (n) => `Edition ${n} race photos`,
       phNote: "Unofficial photos taken during the race by the site editor. Enter your bib number and name to find and download photos showing your bib. Bibs are read by computer, so some photos may be missed or wrong.",
       phNeed: "Enter your bib number and name.", phNone: "No photos of you yet. Check the bib number and name; photos are uploaded gradually after the race, so try Refresh later.",
-      phThxTitle: "Thank you for taking part!", phThx: "We have not found your photos yet. Bibs are read by computer; photos it could not read are being sorted by hand and will be added gradually, so please check back later. Well done on finishing today!",
+      pcBtn: "Export results card", pcSub: "This photo with your place and time", phThxTitle: "Thank you for taking part!", phThx: "We have not found your photos yet. Bibs are read by computer; photos it could not read are being sorted by hand and will be added gradually, so please check back later. Well done on finishing today!",
       phCount: (n) => `${n} photo${n === 1 ? "" : "s"} found`, phOpen: (i, n) => `Photo ${i} of ${n}`, phDl: "Download photo", phPrev: "Previous", phNext: "Next",
       phRemove: "Request removal of this photo", phCode: (c) => `Photo code ${c} (quote it in your request)`, phExpired: "Photos were kept until 31 August 2027 and have now been removed.",
       phKeep: "Photos are kept until 31 August 2027.", phUse: "Photos are for athletes and their families. Keep the watermark when reposting; ask for permission before any commercial use.", phFail: "Could not load the photo. Please try again later.",
@@ -1074,6 +1074,22 @@
     if (!c.key.startsWith("sb_")) H.Authorization = "Bearer " + c.key;
     fetch(`${c.url}/rest/v1/rpc/xc_photo_count`, { method: "POST", headers: H, keepalive: true, body: JSON.stringify({ p_event: event, p_kind: kind, p_dev: phDev() }) }).catch(() => {});
   }
+  // 專屬成績卡：用查相片時的號碼布＋姓名查紀念卡成績（xc_live_cert_lookup），同一次查詢只問一次
+  let PC_CACHE = null;
+  function phCert(event) {
+    const q = PH_LAST;
+    if (!q || q.event !== event) return Promise.resolve(null);
+    const key = `${event}|${q.bib}|${q.name}`;
+    if (!PC_CACHE || PC_CACHE.key !== key) PC_CACHE = { key, p: rpc("xc_live_cert_lookup", { p_event: event, p_bib: q.bib, p_name: q.name }).catch(() => null) };
+    return PC_CACHE.p.then((r) => (r ? { r, bib: q.bib } : null));
+  }
+  function photoCardData(r, bib, ed) {
+    const d = certData(r, ed), p = r.pid && PEOPLE.get(r.pid);
+    const past = p ? p.recs.filter((x) => x.edition < ed).sort((a, b) => b.edition - a.edition).slice(0, 2) : [];
+    d.bib = bib;
+    d.hist = [[ed, d.cert.cat, r.place, d.cert.time === "-" ? "" : d.cert.time], ...past.map((x) => [x.edition, catZhFull(x.cat), x.rank, x.seconds ? fmt(x.seconds) : ""])];
+    return d;
+  }
   function openPhoto(list, i, ed, event = String(ed)) {
     const box = document.createElement("div");
     box.className = "card-modal ph-modal"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
@@ -1092,6 +1108,7 @@
       box.innerHTML = `<div class="cm-inner">
         <div class="ph-nav"><button type="button" class="cm-close" id="phPrev" ${i ? "" : "disabled"}>${t("phPrev")}</button><span>${esc(t("phOpen", i + 1, list.length))}</span><button type="button" class="cm-close" id="phNext" ${i < list.length - 1 ? "" : "disabled"}>${t("phNext")}</button></div>
         <div class="cm-img"><img src="${esc(photoUrl(p.t))}" alt="" class="ph-low"></div>
+        <button type="button" class="pc-btn" id="phCard" hidden>${esc(t("pcBtn"))}<small>${esc(t("pcSub"))}</small></button>
         <div class="cm-btns"><a class="btn-primary" id="phSave" aria-disabled="true">${t("phDl")}</a><button type="button" class="cm-share" id="phShare" hidden>${t("cardShare")}</button><button type="button" class="cm-close" id="phClose">${t("cardClose")}</button></div>
         <p class="muted-note">${esc(t("phCode", code))}${site.removal_url ? ` · <a href="${esc(site.removal_url)}" target="_blank" rel="noopener">${esc(t("phRemove"))}</a>` : ""}</p></div>`;
       $("#phClose").onclick = close; $("#phClose").focus();
@@ -1108,6 +1125,15 @@
         a.onclick = () => phStat(event, "download");
         const f = new File([blob], file, { type: blob.type });
         if (navigator.canShare && navigator.canShare({ files: [f] })) { const sh = $("#phShare"); sh.hidden = false; sh.onclick = () => navigator.share({ files: [f], title: file }).then(() => phStat(event, "share")).catch(() => { /* 使用者取消 */ }); }
+        const pc = await phCert(event);   // 只限已開放紀念卡的組別；查不到就只提供原相
+        if (pc && box.isConnected && list[i] === p && window.XCCardStyles && XCCardStyles.photoCard) {
+          const b = $("#phCard"); b.hidden = false;
+          b.onclick = async () => {
+            const im = new Image(); im.src = url; await im.decode().catch(() => {});
+            const d = photoCardData(pc.r, pc.bib, ed);
+            openExport(t("pcBtn"), `${pc.r.name}_第${ed}屆成績卡_${code}.png`, () => XCCardStyles.photoCard(d, im));
+          };
+        }
       } catch (e) {
         if (box.isConnected && list[i] === p) box.querySelector(".cm-img").insertAdjacentHTML("beforeend", `<p class="banner">${esc(t("phFail"))}</p>`);
       }
@@ -1151,7 +1177,7 @@
         if (box._url) URL.revokeObjectURL(box._url);
         const url = box._url = URL.createObjectURL(blob);
         const im = box.querySelector(".cm-img"); im.classList.remove("busy");
-        im.innerHTML = `<img src="${url}" alt="${esc(label)}">`;
+        im.innerHTML = `<img src="${url}" alt="${esc(label)}">`; im.style.aspectRatio = `${cv.width} / ${cv.height}`;
         a.href = url; a.download = name; a.removeAttribute("aria-disabled");
         const file = new File([blob], name, { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {

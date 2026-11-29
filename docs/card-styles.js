@@ -547,5 +547,71 @@
     return finish(ctx, cv);
   }
 
-  root.XCCardStyles = { dash, trail, bib, cTrail, cSun, cArch, cLeaf, cPodium };
+  // ================= 專屬成績卡：真實比賽相片＋成績（A 款，2026-11-28 定稿） =================
+  // 橫相：4:5（1080×1350），相片按原比例鋪滿闊度、不裁剪，資料欄在下；直相：9:16（1080×1920），相片 1080×1620，資料欄 300 高
+  // d：certData()＋bib、hist（[[屆, 組別, 名次, 時間]…]，最新在前）；photo：已載入的 <img>（相片本身已有水印）
+  async function photoCard(d, photo) {
+    try { await Promise.all([document.fonts.load(`800 60px ${NUM}`), document.fonts.load(`900 60px ${CJK}`)]); } catch (e) { /* 後備字體 */ }
+    const crestImg = await loadImg(d.crestImg);
+    const k = d.cert, port = photo.naturalHeight > photo.naturalWidth;
+    const CW = 1080, CH = port ? 1920 : 1350;
+    const ph = port ? 1620 : Math.min(Math.round(CW * photo.naturalHeight / photo.naturalWidth), 900);
+    const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#0c0e12"; ctx.fillRect(0, 0, CW, CH);
+    const s = Math.max(CW / photo.naturalWidth, ph / photo.naturalHeight), pw = photo.naturalWidth * s, phh = photo.naturalHeight * s;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CW, ph); ctx.clip();
+    ctx.drawImage(photo, (CW - pw) / 2, (ph - phh) / 2, pw, phh); ctx.restore();
+    const medalCol = { 1: GOLD, 2: SILVER, 3: BRONZE }[k.place], acc = medalCol || "#4cc38a";
+    ctx.fillStyle = acc; ctx.fillRect(0, ph, CW, 6);
+    // 相片左上：名次標籤
+    const title = k.place <= 3 ? `第 ${k.edition} 屆 ${k.cat}${["", "冠軍", "亞軍", "季軍"][k.place]}` : `第 ${k.edition} 屆完賽紀念`;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+    pill(ctx, title, 36, 30, acc, medalCol ? "#1a1406" : "#03140c", 28); ctx.restore();
+    const placeCol = medalCol || "#fff", hasTime = !!k.time && k.time !== "-";
+    const sub = `${d.school}・${k.cat}${d.bib ? `・號碼布 ${d.bib}` : ""}`;
+    const note = "非官方製作・成績按大會公佈・正式成績以教育及青年發展局公布為準";
+    const histRow = (y, h, size, numSize, cols, i, r) => {
+      ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(48, y); ctx.lineTo(CW - 48, y); ctx.stroke();
+      const by = y + h * .72; ctx.fillStyle = i ? "#aab3c0" : "#f1f3f6"; ctx.textAlign = "left"; ctx.font = `500 ${size}px ${CJK}`;
+      ctx.fillText(`第 ${r[0]} 屆`, 48, by); ctx.fillText(r[1], 48 + cols[0], by); ctx.fillText(`第 ${r[2]} 名`, 48 + cols[0] + cols[1], by);
+      ctx.textAlign = "right"; ctx.font = `700 ${numSize}px ${NUM}`; ctx.fillText(r[3] || "-", CW - 48, by);
+    };
+    const hist = (d.hist || []).slice(0, 3);
+    if (!port) {
+      const rowsTop = CH - 80 - 44 * 3, valY = rowsTop - 46, labY = valY - 96, nameMid = (ph + 6 + labY - 30) / 2;
+      crestBox(ctx, crestImg, d, 48, nameMid - 46, 92, true);
+      ctx.textAlign = "left"; ctx.fillStyle = "#fff"; fit(ctx, d.name, CW - 210, 62, 36, (z) => `900 ${z}px ${CJK}`); ctx.fillText(d.name, 162, nameMid + 4);
+      ctx.fillStyle = "#9aa3b0"; fit(ctx, sub, CW - 210, 27, 18, (z) => `500 ${z}px ${CJK}`); ctx.fillText(sub, 162, nameMid + 46);
+      const stats = [["名次", `#${k.place}`, placeCol]];
+      if (hasTime) stats.push(["完成時間", k.time, "#fff"]);
+      stats.push([k.finLabel || "完賽人數", String(k.finVal ?? k.finishers), "#fff"]);
+      let x = 48;
+      for (const [l, v, c] of stats) {
+        ctx.textAlign = "left"; ctx.fillStyle = "#9aa3b0"; ctx.font = `700 24px ${CJK}`; ctx.fillText(l, x, labY);
+        ctx.fillStyle = c; ctx.font = `800 88px ${NUM}`; ctx.fillText(v, x, valY);
+        x += Math.max(ctx.measureText(v).width, 120) + 90;
+      }
+      hist.forEach((r, i) => histRow(rowsTop + i * 44, 44, 26, 34, [170, 180], i, r));
+      ctx.fillStyle = "#6f7786"; ctx.textAlign = "left"; FITF(ctx, note, CW - 96, 18, 12, 500); ctx.fillText(note, 48, CH - 34);
+    } else {
+      const top = ph + 6;
+      crestBox(ctx, crestImg, d, 48, top + 16, 76, true);
+      ctx.textAlign = "left"; ctx.fillStyle = "#fff"; fit(ctx, d.name, 520, 50, 30, (z) => `900 ${z}px ${CJK}`); ctx.fillText(d.name, 142, top + 62);
+      ctx.fillStyle = "#9aa3b0"; fit(ctx, sub, 560, 24, 16, (z) => `500 ${z}px ${CJK}`); ctx.fillText(sub, 142, top + 96);
+      const cols = hasTime ? [["名次", `#${k.place}`, placeCol], ["完成時間", k.time, "#fff"]] : [["名次", `#${k.place}`, placeCol]];
+      let rx = CW - 48;
+      for (const [l, v, c] of cols.reverse()) {
+        ctx.font = `800 70px ${NUM}`; const w = Math.max(ctx.measureText(v).width, 90);
+        ctx.textAlign = "left"; ctx.fillStyle = c; ctx.fillText(v, rx - w, top + 104);
+        ctx.fillStyle = "#9aa3b0"; ctx.font = `700 22px ${CJK}`; ctx.fillText(l, rx - w, top + 36);
+        rx -= w + 40;
+      }
+      hist.forEach((r, i) => histRow(top + 124 + i * 34, 34, 22, 26, [150, 150], i, r));
+      ctx.fillStyle = "#6f7786"; ctx.textAlign = "left"; FITF(ctx, note, CW - 96, 17, 12, 500); ctx.fillText(note, 48, CH - 14);
+    }
+    return cv;
+  }
+
+  root.XCCardStyles = { dash, trail, bib, cTrail, cSun, cArch, cLeaf, cPodium, photoCard };
 })(window);
