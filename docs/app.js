@@ -94,6 +94,7 @@
       wxRecTitle: "歷屆比賽天氣", wxRecSub: "比較各屆成績時，可參考當日氣溫及濕度", wxDate: "比賽日期", wxShort: (t, h) => `約 ${t}°C · 濕度 ${h}%`,
       wxDayFmt: (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; },
       lvTitle: (n) => `第${n}屆即時成績`, lvGo: "即時成績", lvLive: "直播中", lvDemo: "示範重播", lvNote: "非官方即時紀錄：由工作人員於終點人手輸入，或有錯漏；名次及成績以教育及青年發展局公布為準。",
+      lvClosed: "比賽已完成，即時排名已關閉。名次及成績以教育及青年發展局公布的官方成績為準；完賽紀念卡已按大會公布的成績更新。",
       lvDemoNote: (n) => `示範重播：以第${n}屆的官方成績模擬即時更新，並非今屆賽果。`, lvWait: "比賽尚未開始，開賽後本頁會自動更新。", lvReady: "未開始", lvRunning: "進行中", lvDone: "已完成",
       lvElapsed: "比賽用時", lvCutoff: "距達標時間", lvCutoffOver: "已到達標時間", lvHeat: (h, n) => `第 ${h} 組（共 ${n} 組）`,
       lvTeam: "團體即時排名", lvInd: "個人即時排名", lvFin: (k, c) => c ? `${k} 人完賽 · ${c} 人在賽道上` : `${k} 人完賽`,
@@ -223,6 +224,7 @@
       wxRecTitle: "Race-day weather by year", wxRecSub: "Useful when comparing times between years", wxDate: "Race date", wxShort: (t, h) => `About ${t}°C · ${h}% humidity`,
       wxDayFmt: (s) => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
       lvTitle: (n) => `Edition ${n} live results`, lvGo: "Live results", lvLive: "Live", lvDemo: "Demo replay", lvNote: "Unofficial live record entered by hand at the finish and may contain errors. Official results from DSEDJ prevail.",
+      lvClosed: "The race is over and live rankings are closed. Official results from DSEDJ prevail; finisher cards now use the results announced by the organiser.",
       lvDemoNote: (n) => `Demo replay of edition ${n} official results, not this year's race.`, lvWait: "The race has not started. This page updates automatically.", lvReady: "Not started", lvRunning: "Running", lvDone: "Finished",
       lvElapsed: "Elapsed", lvCutoff: "To cut-off", lvCutoffOver: "Cut-off reached", lvHeat: (h, n) => `Heat ${h} of ${n}`,
       lvTeam: "Live team standings", lvInd: "Live individual standings", lvFin: (k, c) => c ? `${k} finished · ${c} on course` : `${k} finished`,
@@ -1739,6 +1741,13 @@
   function renderLive(params) {
     const demo = Number(params.get("demo")) || 0;
     const event = demo ? "demo" : (params.get("ev") || String((DB.race && DB.race.edition) || 48)).replace(/[^a-z0-9]/gi, "").toLowerCase().replace(/cp$/, ""); // 途經點紀錄（48cp 等）只供終點排序，公眾頁不顯示
+    // 賽後關閉正式即時排名（site.json live_closed: true）；演練（?ev=test）及示範重播照常
+    if (!demo && DB.site && DB.site.live_closed && event === String((DB.race && DB.race.edition) || 48)) {
+      view.innerHTML = `<h1 class="page-title">${esc(t("lvTitle", event))}</h1>
+        <p class="banner">${esc(t("lvClosed"))}</p>
+        <div class="link-row lv-links"><a href="#/cert">${t("ctBtn")} ›</a><a href="#/photos">${t("phBtn")} ›</a></div>`;
+      return;
+    }
     const cats = liveCats();
     // 同一場資料只換組別或畫面：保留已下載的資料及排位紀錄
     if (!LIVE || LIVE.event !== event || LIVE.demo !== demo) LIVE = { event, demo, rev: 0, offset: 0, entries: new Map(), heats: new Map(), loaded: false, cat: null, roster: null, open: new Set(), openTeams: new Set(), heatPin: {}, lastRanks: new Map(), moves: new Map() };
