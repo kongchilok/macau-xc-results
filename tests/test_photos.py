@@ -58,12 +58,15 @@ PUBLIC = [{"id": "aaaaaaaa-1111-4111-8111-111111111111", "t": "48/aaaaaaaa-1111-
 @pytest.fixture()
 def pub(browser, base_url):
     ctx = _ctx(browser, base_url)
-    calls = []
+    calls, stats = [], []
 
     def handler(route):
         req, u = route.request, route.request.url
         if req.method == "OPTIONS":
             return route.fulfill(status=200, headers=CORS)
+        if "/rpc/xc_photo_count" in u:
+            stats.append(json.loads(req.post_data or "{}"))
+            return route.fulfill(status=204, body="", headers=CORS)
         if "/rpc/xc_photo_lookup" in u:
             q = json.loads(req.post_data or "{}"); calls.append(q)
             hit = q.get("p_event") == "48" and q.get("p_bib") == 24 and "".join((q.get("p_name") or "").split()) == "李蕙伃"
@@ -84,6 +87,7 @@ def pub(browser, base_url):
     pg.on("console", lambda m: m.type == "error" and pg.errors.append(m.text))
     pg.base = base_url
     pg.calls = calls
+    pg.stats = stats
     yield pg
     assert not pg.errors, pg.errors
     ctx.close()
@@ -102,6 +106,28 @@ def test_photos_page_needs_bib_and_name(pub):
     expect(page.locator(".ph-tile")).to_have_count(0)
     assert page.calls[-1] == {"p_event": "48", "p_bib": 24, "p_name": "李蕙仔"}
     no_hscroll(page)
+
+
+def test_photos_page_counts_usage_anonymously(pub):
+    """匿名統計：查詢／找到／下載各送一次 +1；只送事件、動作及隨機裝置編號（不送號碼布、姓名）；同一瀏覽器裝置編號不變"""
+    page = pub
+    go(page, "#/photos")
+    page.fill("#phBib", "24"); page.fill("#phName", "李蕙仔")
+    page.click(".ct-go")
+    expect(page.locator(".ph-thx")).to_be_visible()
+    page.click("#phThxClose")
+    page.fill("#phName", "李蕙伃")
+    page.click(".ct-go")
+    expect(page.locator(".ph-tile")).to_have_count(2)
+    page.click(".ph-tile >> nth=0")
+    expect(page.locator("#phSave")).not_to_have_attribute("aria-disabled", "true")
+    page.evaluate("document.querySelector('#phSave').addEventListener('click', (e) => e.preventDefault(), { once: true })")
+    page.click("#phSave")
+    _until(page, lambda: len(page.stats) >= 4)
+    assert [s["p_kind"] for s in page.stats] == ["search", "search", "found", "download"]
+    assert all(set(s) == {"p_event", "p_kind", "p_dev"} and s["p_event"] == "48" for s in page.stats)
+    devs = {s["p_dev"] for s in page.stats}
+    assert len(devs) == 1 and re.fullmatch(r"[0-9a-f-]{36}", devs.pop())
 
 
 def test_photos_page_shows_and_downloads(pub):
