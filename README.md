@@ -135,6 +135,7 @@ python -m http.server 8765 --directory docs
 - 舊網址繼續同步：https://kongchilok.github.io/macau-xc-results/
 - `git push origin main` 會同時推送兩個 repo（origin 設有兩個 push 網址）；新 repo 由 kongchilok 以協作者身份推送
 - 即時成績及計時頁兩個網址都可用，資料同一個 Supabase；計時頁登入狀態按網址分開記住，比賽日固定用主網址，事前登入
+- 免費方案喚醒：`scripts/keepalive.gs` 在 Google Apps Script 每 6 小時向主項目及相片項目各讀一次（貼上後執行一次 `setup`）；失敗時 Google 電郵通知。相片項目的請求能否算作活動未經確認，仍須留意 Supabase 暫停警告電郵
 
 ## 完賽紀念卡（第 48 屆，非官方）
 
