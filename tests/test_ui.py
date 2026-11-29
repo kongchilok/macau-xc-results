@@ -1466,11 +1466,11 @@ def test_finisher_card_lookup_and_export(page):
 
 
 def test_finisher_card_primary_top10(page):
-    """小學組紀念卡：頁面說明只開放頭十名；結果顯示「大會公佈頭十名」、時間「未有公佈」；卡上不寫完賽人數"""
+    """小學組紀念卡（只放頭十名時）：結果顯示「大會公佈頭十名」、時間「未有公佈」；卡上不寫完賽人數"""
     page.add_init_script("""(() => { window.__txt = []; const f = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.__txt.push(String(t)); return f.call(this, t, ...a); }; })()""")
     go(page, "#/cert")
-    expect(page.locator(".ct-pri")).to_contain_text("只開放頭十名")
+    expect(page.locator(".ct-pri")).to_contain_text("小學 D、E 組")  # 第 48 屆已全組開放；只放 ≤10 人時卡片仍用頭十名格式
     page.fill("#ctBib", "301"); page.fill("#ctName", "測試小"); page.click(".ct-go")
     res = page.locator(".ct-res")
     expect(res).to_contain_text("男子D組")

@@ -120,7 +120,7 @@
       ctNote: "非官方紀念卡：各組成績由工作人員按終點紀錄整理，並與官方成績核對後逐組開放；正式成績以教育及青年發展局公布為準。",
       ctOpen: "已開放：", ctWait: "比賽後，各組成績經核對後逐組開放。", ctBib: "號碼布", ctName: "姓名（秩序冊上的中文姓名；沒有中文姓名請輸入葡文姓名）",
       ctGo: "查詢", ctNone: "找不到紀錄：請檢查號碼布及姓名，或該組別尚未開放。", ctNet: "暫時未能連線，請稍後再試。", ctNeed: "請輸入號碼布及姓名。",
-      ctPri: "小學組（男女 D、E 組）不設終點計時：待大會公佈頭十名並經核對後，只開放頭十名的紀念卡。", ctTop: "大會公佈頭十名", ctNoT: "未有公佈",
+      ctPri: "第 48 屆各組（包括小學 D、E 組）紀念卡已按大會公佈的全組成績開放。", ctTop: "大會公佈頭十名", ctNoT: "未有公佈",
       ctCat: "組別", ctPlace: "名次", ctTime: "完成時間", ctOf: (n) => `完賽 ${n} 人`, ctExport: "匯出完賽紀念卡", ctHist: "查看歷屆成績",
       ctHeat: (h) => `第 ${h} 組`, ctPlaceV: (p) => `第 ${p} 名`,
       phBtn: "比賽相片", phTitle: (n) => `第${n}屆比賽相片`,
@@ -250,7 +250,7 @@
       ctNote: "Unofficial keepsake: results come from the finish-line record and are released category by category after checking against the official results. Official results are published by DSEDJ.",
       ctOpen: "Released: ", ctWait: "Released category by category after the race, once checked.", ctBib: "Bib number", ctName: "Name (as on the start list; Chinese name, or Portuguese name if none)",
       ctGo: "Search", ctNone: "No record found. Check the bib number and name, or the category has not been released yet.", ctNet: "Connection problem. Please try again later.", ctNeed: "Enter your bib number and name.",
-      ctPri: "Primary categories (D and E) have no finish-line timing: once the organiser publishes the top 10 and we have checked it, cards open for those 10 runners only.", ctTop: "Official top 10", ctNoT: "Not published",
+      ctPri: "Edition 48 cards, including primary categories D and E, now use the full results published by the organiser.", ctTop: "Official top 10", ctNoT: "Not published",
       ctCat: "Category", ctPlace: "Place", ctTime: "Time", ctOf: (n) => `${n} finishers`, ctExport: "Export finisher card", ctHist: "See past results",
       ctHeat: (h) => `Heat ${h}`, ctPlaceV: (p) => `#${p}`,
       phBtn: "Race photos", phTitle: (n) => `Edition ${n} race photos`,
@@ -891,12 +891,13 @@
     const e = Object.entries(DB.schools || {}).find(([, v]) => v.abbr === a);
     return e ? e[0] : a;
   }
+  const priTop = (r) => levelOf(r.cat) === "primary" && !(r.finishers > 10);   // 小學組只開放頭十名
   const catZhFull = (c) => `${c[0] === "M" ? "男子" : "女子"}${c[1]}組`;
   function certData(r, ed) {
     const zh = zhOfAbbr(r.abbr), abbr = r.abbr, p = r.pid && PEOPLE.get(r.pid);
     const cz = catZhFull(r.cat), time = r.time_ms == null ? "-" : fmt(r.time_ms / 1000);
-    // 小學組：只有大會公佈的頭十名，不計完賽人數；時間未有公佈則不顯示
-    const top = levelOf(r.cat) === "primary", reg = ((DB.race && DB.race.totals) || {})[r.cat];
+    // 小學組只開放頭十名時（≤10 人）：不計完賽人數；時間未有公佈則不顯示。全組開放則與中學組相同
+    const top = priTop(r), reg = ((DB.race && DB.race.totals) || {})[r.cat];
     const medal = r.place <= CARD_MEDAL, win = r.place === 1, url = siteUrl(), yr = (DB.race && DB.race.year) || "";
     return {
       name: r.name, namePt: p && p.name_zh ? p.name_pt : "", school: zh, crestImg: DB.crests[abbr] || null, crestAbbr: abbr, crestHue: hueOf(abbr),
@@ -906,7 +907,7 @@
       title: `第 ${ed} 屆成績`,
       rows: [{ place: r.place, year: yr, edition: ed, cat: cz, gender: r.cat[0], time }],
       pb: top && r.time_ms == null ? null : { text: `${cz}完成時間`, label: cz, time, year: yr },
-      source: top ? "資料來源：大會公佈頭十名（已核對）" : "資料來源：終點紀錄（已與官方成績核對）",
+      source: top ? "資料來源：大會公佈頭十名（已核對）" : "資料來源：大會公佈成績（已核對）",
       cert: { edition: ed, cat: cz, place: r.place, finishers: r.finishers, time,
               ...(top ? { line: r.time_ms == null ? "大會公佈頭十名" : `大會公佈頭十名・完成時間 ${time}`, finLabel: "參賽人數", finVal: reg || "-" } : {}),
               event: `第 ${ed} 屆學界越野跑比賽・${(DB.race && DB.race.date || "").replace(/^(\d{4})-(\d{2})-(\d{2})$/, (m, y, mo, d) => `${y}年${+mo}月${+d}日`)}` },
@@ -945,8 +946,8 @@
         <div class="ct-head">${crest(zh, "md")}<div><b>${esc(r.name)}</b><small>${esc(school(zh))}</small></div></div>
         <div class="ct-grid">
           <div><span>${esc(t("ctCat"))}</span><b>${esc(catZhFull(r.cat))}</b>${multi && r.heat ? `<small>${esc(t("ctHeat", r.heat))}</small>` : ""}</div>
-          <div><span>${esc(t("ctPlace"))}</span><b>${esc(t("ctPlaceV", r.place))}</b><small>${esc(levelOf(r.cat) === "primary" ? t("ctTop") : t("ctOf", r.finishers))}</small></div>
-          <div><span>${esc(t("ctTime"))}</span>${r.time_ms == null && levelOf(r.cat) === "primary" ? `<b class="ct-not">${esc(t("ctNoT"))}</b>` : `<b class="num">${r.time_ms == null ? "-" : fmt(r.time_ms / 1000)}</b>`}</div>
+          <div><span>${esc(t("ctPlace"))}</span><b>${esc(t("ctPlaceV", r.place))}</b><small>${esc(priTop(r) ? t("ctTop") : t("ctOf", r.finishers))}</small></div>
+          <div><span>${esc(t("ctTime"))}</span>${r.time_ms == null && priTop(r) ? `<b class="ct-not">${esc(t("ctNoT"))}</b>` : `<b class="num">${r.time_ms == null ? "-" : fmt(r.time_ms / 1000)}</b>`}</div>
         </div>
         <button class="card-btn" id="ctExport" type="button">${esc(t("ctExport"))}</button>
         ${r.pid && PEOPLE.has(r.pid) ? `<a class="ct-hist" href="#/p/${esc(r.pid)}">${esc(t("ctHist"))} ›</a>` : ""}
