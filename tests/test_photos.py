@@ -761,7 +761,7 @@ def _count(blob, box, lo, hi=255):
 
 @pytest.mark.parametrize("size", [(6000, 4000), (4000, 6000)])
 def test_photo_admin_watermark(adm, tmp_path, size):
-    """site.json photo_watermark：大圖及縮圖有底部左右標誌及中央淡印（直接揀原相、電腦壓縮檔都要有）"""
+    """site.json photo_watermark：大圖及縮圖有底部左右標誌、沒有中央淡印（直接揀原相、電腦壓縮檔都要有）"""
     import sys
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
     import photo_prep
@@ -782,8 +782,7 @@ def test_photo_admin_watermark(adm, tmp_path, size):
             assert max(Image.open(io.BytesIO(blob)).size) == edge
             assert _count(blob, (0, 0.85, 0.5, 1), 170) > 20          # 左下：我方標誌
             assert _count(blob, (0.7, 0.85, 1, 1), 170) > 20          # 右下：體報
-            assert _count(blob, (0.2, 0.3, 0.8, 0.7), 80, 150) > 100  # 中央：淡印（比底色亮、比標誌暗）
-            assert _count(blob, (0.2, 0.3, 0.8, 0.7), 170) == 0
+            assert _count(blob, (0.2, 0.3, 0.8, 0.7), 80) == 0        # 中央：沒有淡印（2026-11-30 取消）
             assert _count(blob, (0, 0, 0.15, 0.1), 70) == 0           # 左上角不受影響
 
 

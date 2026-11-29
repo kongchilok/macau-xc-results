@@ -1,5 +1,5 @@
 {
- "_note": "網站設定。removal_url：申請移除／更正的 Google 表單公開填寫網址。views：熱門人氣用的 Supabase 項目網址及公開 publishable key（可放前端；資料表只可讀、寫入只經 xc_hit 每次 +1）。表單編輯網址、回覆試算表、Supabase 管理金鑰屬私人，不放入網站。photos：比賽相片檔案所在的獨立 Supabase 專案（organization xc-photos，與計時分開；公開 publishable key，上載經 Edge Function xc-photo-store）。photo_auto：true＝電腦掃描到清楚的三位數號碼，經核對後自動公開；false＝逐張人手批准。photo_watermark：true＝上載時在相片畫水印（底部標誌＋中央淡印，素材 img/wm/）；刪去此項即不加水印（已上載的相片不追溯）。",
+ "_note": "網站設定。removal_url：申請移除／更正的 Google 表單公開填寫網址。views：熱門人氣用的 Supabase 項目網址及公開 publishable key（可放前端；資料表只可讀、寫入只經 xc_hit 每次 +1）。表單編輯網址、回覆試算表、Supabase 管理金鑰屬私人，不放入網站。photos：比賽相片檔案所在的獨立 Supabase 專案（organization xc-photos，與計時分開；公開 publishable key，上載經 Edge Function xc-photo-store）。photo_auto：true＝電腦掃描到清楚的三位數號碼，經核對後自動公開；false＝逐張人手批准。photo_watermark：true＝上載時在相片畫水印（底部標誌，素材 img/wm/；中央淡印 2026-11-30 取消）；刪去此項即不加水印（已上載的相片不追溯）。",
  "removal_url": "https://docs.google.com/forms/d/e/1FAIpQLSenRgtjwDk834F6VGEzUMODqKeRGx5C4RA3XmzbaYp-KbhoxQ/viewform",
  "removal_days": 7,
  "views": {
