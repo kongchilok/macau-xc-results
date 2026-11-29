@@ -143,6 +143,7 @@ python -m http.server 8765 --directory docs
 - 開放方式：計時頁每個組別全部分組「本組完成」後，出現「核對後開放紀念卡」；工作人員與官方成績核對無誤後按「已核對，開放」，系統把當時的名次及時間快照寫入 `xc_live_cert`；之後如修正紀錄，再按「按目前紀錄更新」；亦可「取消開放」
 - 資料庫：`supabase/007_live_cert.sql`（`xc_live_cert` 只限管理員；`xc_live_cert_lookup` 號碼布＋姓名查詢，不能單憑號碼布查出姓名；`xc_live_cert_cats` 已開放組別）
 - 卡上資料來源寫「終點紀錄（已與官方成績核對）」，並註明非官方
+- 查詢次數限制（紀念卡及相片查詢共用，`supabase/016_lookup_limit.sql`）：同一 IP 十分鐘內號碼布與姓名對不上達 30 次，其後查詢回 HTTP 429，最長 10 分鐘解除；對得上的查詢不計次。資料庫只存 IP 的密鑰雜湊（`xc_lookup_fails`）。重跑 007 或 008 之後必須再執行 016。誤擋時可在 SQL 執行 `delete from public.xc_lookup_fails;` 立即解除
 
 
 ## 比賽相片（第 48 屆起，非官方）
