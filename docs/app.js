@@ -955,6 +955,8 @@
       try { r = await rpc("xc_live_cert_lookup", { p_event: event, p_bib: bib, p_name: name }); }
       catch (err) { out.innerHTML = `<p class="banner">${esc(t("ctNet"))}</p>`; return; }
       if (!$("#ctOut")) return;
+      phStat(event, "cert_search");
+      if (r) phStat(event, "cert_found");
       if (!r) { out.innerHTML = `<p class="banner">${esc(t("ctNone"))}</p>`; return; }
       const zh = zhOfAbbr(r.abbr), multi = ((DB.race.schedule || []).find((x) => x.cat === r.cat) || {}).heats > 1;
       out.innerHTML = `<section class="ct-res">
@@ -968,13 +970,13 @@
         ${r.pid && PEOPLE.has(r.pid) ? `<a class="ct-hist" href="#/p/${esc(r.pid)}">${esc(t("ctHist"))} ›</a>` : ""}
         <a class="ct-hist" id="ctPhotos" href="#/photos${event !== String(ed) ? "?ev=" + event : ""}">${esc(t("phBtn"))} ›</a>
       </section>`;
-      $("#ctExport").onclick = () => openCertCard(r, ed);
+      $("#ctExport").onclick = () => openCertCard(r, ed, event);
       $("#ctPhotos").onclick = () => { PH_LAST = { event, bib, name }; };
     };
   }
   // 紀念卡款式：頭三名「光環頒獎台」；中學「松山」「陽光衝線」；小學「終點拱門」「葉仔山」（相片／插畫背景）；其後為榮譽卡四款
   const certStyles = (r) => [...(r.place <= 3 ? ["cPodium"] : []), ...(levelOf(r.cat) === "primary" ? ["cArch", "cLeaf"] : ["cTrail", "cSun"]), ...CARD_STYLES];
-  function openCertCard(r, ed) {
+  function openCertCard(r, ed, event = String(ed)) {
     const list = certStyles(r);
     let st = list[0];
     try { const v = localStorage.getItem("xc-cert-style"); if (r.place > 3 && list.includes(v)) st = v; } catch (e) { /* 無痕模式 */ }
@@ -982,7 +984,7 @@
     openExport(t("ctExport"), `${r.name}_第${ed}屆完賽紀念卡.png`, draw, {
       list: list.map((k) => [k, t("cs_" + k)]), current: st,
       pick: (k) => { try { localStorage.setItem("xc-cert-style", k); } catch (e) { /* 無痕模式 */ } },
-    });
+    }, { event, kind: "cert" });
   }
   /* ---------- 比賽相片（第 48 屆起）：號碼布＋姓名兩者對得上才回傳相片（supabase/008_photos.sql 的 xc_photo_lookup） ---------- */
   const PH_END = Date.parse("2027-09-01T00:00:00+08:00");   // 保留一個學年
@@ -1131,7 +1133,7 @@
           b.onclick = async () => {
             const im = new Image(); im.src = url; await im.decode().catch(() => {});
             const d = photoCardData(pc.r, pc.bib, ed);
-            openExport(t("pcBtn"), `${pc.r.name}_第${ed}屆成績卡_${code}.png`, () => XCCardStyles.photoCard(d, im));
+            openExport(t("pcBtn"), `${pc.r.name}_第${ed}屆成績卡_${code}.png`, () => XCCardStyles.photoCard(d, im), undefined, { event, kind: "pcard" });
           };
         }
       } catch (e) {
@@ -1149,9 +1151,12 @@
     openExport(t("cardBtn"), `${p.name_zh || p.name_pt}_榮譽卡.png`, draw, {
       list: CARD_STYLES.map((k) => [k, t("cs_" + k)]), current: st,
       pick: (k) => { try { localStorage.setItem("xc-card-style", k); } catch (e) { /* 無痕模式 */ } },
-    });
+    }, { event: String((DB.race && DB.race.edition) || 48), kind: "honor" });
   }
-  async function openExport(label, name, make, styles) {
+  // stat：{ event, kind } 時匿名記錄打開／下載／分享（kind 為 cert、pcard、honor；見 supabase/014_card_stats.sql）
+  async function openExport(label, name, make, styles, stat) {
+    const count = (what) => { if (stat) phStat(stat.event, `${stat.kind}_${what}`); };
+    count("open");
     const box = document.createElement("div");
     box.className = "card-modal"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", label);
     const pick = styles ? `<div class="cm-styles" role="radiogroup" aria-label="${esc(t("csLabel"))}">${styles.list.map(([k, l]) =>
@@ -1179,10 +1184,11 @@
         const im = box.querySelector(".cm-img"); im.classList.remove("busy");
         im.innerHTML = `<img src="${url}" alt="${esc(label)}">`; im.style.aspectRatio = `${cv.width} / ${cv.height}`;
         a.href = url; a.download = name; a.removeAttribute("aria-disabled");
+        a.onclick = () => count("download");
         const file = new File([blob], name, { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           sh.hidden = false;
-          sh.onclick = () => navigator.share({ files: [file], title: name }).catch(() => { /* 使用者取消 */ });
+          sh.onclick = () => navigator.share({ files: [file], title: name }).then(() => count("share")).catch(() => { /* 使用者取消 */ });
         }
       } catch (e) {
         console.error(e);

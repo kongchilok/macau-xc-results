@@ -147,6 +147,28 @@ def test_photos_page_counts_usage_anonymously(pub):
     assert len(devs) == 1 and re.fullmatch(r"[0-9a-f-]{36}", devs.pop())
 
 
+def test_cards_count_usage_anonymously(pub):
+    """卡片統計：紀念卡頁查詢／查到／打開／下載，及專屬成績卡打開／下載，各送一次 +1（同樣不送號碼布、姓名）"""
+    page = pub
+    go(page, "#/cert")
+    page.fill("#ctBib", "24"); page.fill("#ctName", "何思穎"); page.click(".ct-go")
+    page.click("#ctExport")
+    expect(page.locator("#cmSave")).not_to_have_attribute("aria-disabled", "true", timeout=15000)
+    page.evaluate("document.querySelector('#cmSave').addEventListener('click', (e) => e.preventDefault(), { once: true })")
+    page.click("#cmSave")
+    page.click("#cmClose")
+    go(page, "#/photos")
+    page.fill("#phBib", "24"); page.fill("#phName", "何思穎"); page.click(".ct-go")
+    page.click(".ph-tile >> nth=0")
+    page.click("#phCard")
+    expect(page.locator("#cmSave")).not_to_have_attribute("aria-disabled", "true", timeout=15000)
+    page.evaluate("document.querySelector('#cmSave').addEventListener('click', (e) => e.preventDefault(), { once: true })")
+    page.click("#cmSave")
+    _until(page, lambda: len(page.stats) >= 8)
+    assert [s["p_kind"] for s in page.stats] == ["cert_search", "cert_found", "cert_open", "cert_download", "search", "found", "pcard_open", "pcard_download"]
+    assert all(set(s) == {"p_event", "p_kind", "p_dev"} and s["p_event"] == "48" for s in page.stats)
+
+
 def test_photos_page_shows_and_downloads(pub):
     page = pub
     go(page, "#/photos")

@@ -30,6 +30,8 @@ def page(browser, base_url):
             pid = json.loads(req.post_data or "{}").get("p_pid")
             views[pid] = views.get(pid, 0) + 1
             return route.fulfill(status=200, content_type="application/json", body=str(views[pid]))
+        if "/rpc/xc_photo_count" in req.url:   # 匿名統計：測試不寫入真實資料庫
+            return route.fulfill(status=204, body="")
         if "/rpc/xc_live_roster_public" in req.url:
             return route.fulfill(status=200, content_type="application/json", body="[]")
         if "/rpc/xc_live_cert_cats" in req.url:
