@@ -94,6 +94,7 @@
       wxRecTitle: "歷屆比賽天氣", wxRecSub: "比較各屆成績時，可參考當日氣溫及濕度", wxDate: "比賽日期", wxShort: (t, h) => `約 ${t}°C · 濕度 ${h}%`,
       wxDayFmt: (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; },
       lvTitle: (n) => `第${n}屆即時成績`, lvGo: "即時成績", lvLive: "直播中", lvDemo: "示範重播", lvNote: "非官方即時紀錄：由工作人員於終點人手輸入，或有錯漏；名次及成績以教育及青年發展局公布為準。",
+      afTitle: (n) => `第${n}屆學界越野跑 完滿結束`, afSub: "多謝參與！輸入號碼布及姓名即可查詢", afCert: "查完賽紀念卡", afCertSub: "按大會成績・名次及時間・可匯出", afPhoto: "查比賽相片", afPhotoSub: "找出有你號碼布的相片・免費下載",
       lvClosed: "比賽已完成，即時排名已關閉。名次及成績以教育及青年發展局公布的官方成績為準；完賽紀念卡已按大會公布的成績更新。",
       lvDemoNote: (n) => `示範重播：以第${n}屆的官方成績模擬即時更新，並非今屆賽果。`, lvWait: "比賽尚未開始，開賽後本頁會自動更新。", lvReady: "未開始", lvRunning: "進行中", lvDone: "已完成",
       lvElapsed: "比賽用時", lvCutoff: "距達標時間", lvCutoffOver: "已到達標時間", lvHeat: (h, n) => `第 ${h} 組（共 ${n} 組）`,
@@ -224,6 +225,7 @@
       wxRecTitle: "Race-day weather by year", wxRecSub: "Useful when comparing times between years", wxDate: "Race date", wxShort: (t, h) => `About ${t}°C · ${h}% humidity`,
       wxDayFmt: (s) => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
       lvTitle: (n) => `Edition ${n} live results`, lvGo: "Live results", lvLive: "Live", lvDemo: "Demo replay", lvNote: "Unofficial live record entered by hand at the finish and may contain errors. Official results from DSEDJ prevail.",
+      afTitle: (n) => `Edition ${n} is complete`, afSub: "Thank you for taking part! Look up with your bib number and name.", afCert: "Finisher card", afCertSub: "Official place and time, ready to save", afPhoto: "Race photos", afPhotoSub: "Find photos showing your bib, free to download",
       lvClosed: "The race is over and live rankings are closed. Official results from DSEDJ prevail; finisher cards now use the results announced by the organiser.",
       lvDemoNote: (n) => `Demo replay of edition ${n} official results, not this year's race.`, lvWait: "The race has not started. This page updates automatically.", lvReady: "Not started", lvRunning: "Running", lvDone: "Finished",
       lvElapsed: "Elapsed", lvCutoff: "To cut-off", lvCutoffOver: "Cut-off reached", lvHeat: (h, n) => `Heat ${h} of ${n}`,
@@ -1144,11 +1146,22 @@
     const now = new Date(); const d = new Date(dateStr + "T00:00:00");
     return Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
   }
+  // 賽後入口：完賽紀念卡、比賽相片（首頁及彈出視窗共用）
+  function afterButtons(race) {
+    const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return `<section class="after" aria-label="${esc(t("afTitle", race.edition))}">
+      <div class="af-head"><b>${esc(t("afTitle", race.edition))}</b><span>${esc(t("afSub"))}</span></div>
+      <div class="af-btns">
+        <a class="af-btn af-cert" href="#/cert">${ic("M6 3h12v18l-6-4-6 4zM9 8h6M9 12h6")}<span><b>${esc(t("afCert"))}</b><small>${esc(t("afCertSub"))}</small></span><i aria-hidden="true">›</i></a>
+        <a class="af-btn af-photo" href="#/photos">${ic("M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z")}<span><b>${esc(t("afPhoto"))}</b><small>${esc(t("afPhotoSub"))}</small></span><i aria-hidden="true">›</i></a>
+      </div></section>`;
+  }
   function raceBanner() {
     const race = DB.race, pv = DB.preview;
     if (!race || !pv) return "";
     const days = daysTo(race.date);
     if (days < -30) return ""; // 賽後一個月不再顯示
+    if (days <= 0 && DB.site && DB.site.live_closed) return afterButtons(race);   // 賽後：紀念卡＋相片兩個大按鈕
     const first = race.schedule.slice().sort((a, b) => a.start.localeCompare(b.start))[0];
     const venue = lang === "zh" ? race.venue_zh : race.venue_pt;
     const live = days <= 0 && days >= -3; // 比賽當日起三日內：橫額改為連去即時成績
@@ -2132,6 +2145,21 @@
     const race = DB.race;
     if (!race || !DB.preview || window.XC_NO_PROMO || document.querySelector(".promo")) return;
     const days = daysTo(race.date);
+    if (days <= 0 && DB.site && DB.site.live_closed) {   // 賽後：不用等待，即時可關；兩個大按鈕
+      if (days < -30) return;
+      const box = document.createElement("div");
+      box.className = "promo ready promo-after"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", t("afTitle", race.edition));
+      box.innerHTML = `<div class="promo-wrap">${afterButtons(race)}
+        <button type="button" class="promo-x" aria-label="${esc(t("prClose"))}"><svg class="px-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`;
+      document.body.appendChild(box);
+      box._onKey = (e) => { if (e.key === "Escape") closePromo(); };
+      document.addEventListener("keydown", box._onKey);
+      box.querySelector(".promo-x").onclick = closePromo;
+      box.addEventListener("click", (e) => { if (e.target === box) closePromo(); });
+      box.querySelectorAll(".af-btn").forEach((a) => a.addEventListener("click", closePromo));
+      box.querySelector(".af-btn").focus({ preventScroll: true });
+      return;
+    }
     if (days < 0) return; // 比賽日之後不再宣傳
     const first = race.schedule.slice().sort((a, b) => a.start.localeCompare(b.start))[0];
     const venue = lang === "zh" ? race.venue_zh : race.venue_pt;

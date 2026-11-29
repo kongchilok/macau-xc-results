@@ -290,12 +290,32 @@ def test_dock_marks_current_page(page):
 
 # ---------- 第 48 屆預覽、校徽、在讀／畢業 ----------
 def test_home_promo_poster(page):
-    """每次進入首頁彈出海報；關閉按鈕 3 秒後才可按；按海報進入賽前預覽"""
+    """賽前：每次進入首頁彈出海報，關閉按鈕 3 秒後才可按。賽後（site.json live_closed）：彈出紀念卡＋相片兩個大按鈕，即時可關"""
     race = json.loads((ROOT / "docs/data/race48.json").read_text(encoding="utf-8"))
+    site = json.loads((ROOT / "docs/data/site.json").read_text(encoding="utf-8"))
     import datetime
-    if datetime.date.fromisoformat(race["date"]) < datetime.date.today():
-        pytest.skip("比賽日已過，海報不再顯示")
+    days = (datetime.date.fromisoformat(race["date"]) - datetime.date.today()).days
     page.add_init_script("window.XC_NO_PROMO = false")
+    if days <= 0 and site.get("live_closed"):
+        if days < -30:
+            pytest.skip("賽後一個月不再彈出")
+        go(page, "#/")
+        expect(page.locator(".promo-after")).to_be_visible()
+        expect(page.locator(".promo-after .af-btn")).to_have_count(2)
+        expect(page.locator(".promo-x")).to_be_enabled()
+        page.click(".promo-x")
+        expect(page.locator(".promo")).to_have_count(0)
+        no_hscroll(page)
+        page.click('.dock a[data-nav="rank"]')
+        page.wait_for_function("location.hash.startsWith('#/rank')")
+        page.click('.dock a[data-nav="home"]')
+        expect(page.locator(".promo-after")).to_be_visible()
+        page.click(".promo-after .af-photo")
+        page.wait_for_function("location.hash.startsWith('#/photos')")
+        expect(page.locator(".promo")).to_have_count(0)
+        return
+    if days < 0:
+        pytest.skip("比賽日已過，海報不再顯示")
     go(page, "#/")
     expect(page.locator(".promo")).to_be_visible()
     expect(page.locator(".promo-card")).to_contain_text("第四十八屆學界越野跑比賽")
@@ -317,9 +337,14 @@ def test_home_promo_poster(page):
 
 
 def test_home_race_banner(page):
+    """首頁頂部：賽前／比賽中為橫額；賽後為紀念卡＋相片兩個大按鈕"""
     go(page, "#/")
-    expect(page.locator(".race-banner")).to_be_visible()
-    expect(page.locator(".race-banner")).to_contain_text("第48屆")
+    top = page.locator(".race-banner, .after")
+    expect(top).to_be_visible()
+    expect(top).to_contain_text("第48屆")
+    if page.locator(".after").count():
+        expect(page.locator(".after .af-btn")).to_have_count(2)
+        assert page.eval_on_selector_all(".after .af-btn", "a => a.map(x => x.getAttribute('href'))") == ["#/cert", "#/photos"]
 
 
 def test_preview_page(page):
@@ -391,7 +416,7 @@ def test_privacy_page_and_back_button(page):
     expect(page.locator(".page-title")).to_have_text("私隱及資料使用")
     expect(page.locator("#remove")).to_be_visible()
     page.click("#backBtn")
-    expect(page.locator(".race-banner")).to_be_visible()
+    expect(page.locator(".race-banner, .after")).to_be_visible()
 
 
 def test_back_button_direct_link_goes_home(page):
