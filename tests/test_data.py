@@ -30,13 +30,13 @@ def rec(edition, cat, rank):
 
 
 # ---------- 結構 ----------
-def test_ten_editions_38_to_47():
-    assert sorted(EDS) == list(range(38, 48))
-    years = [EDS[n]["year"] for n in range(38, 48)]
-    assert years[0] == "2016/17" and years[-1] == "2025/26"
+def test_eleven_editions_38_to_48():
+    assert sorted(EDS) == list(range(38, 49))
+    years = [EDS[n]["year"] for n in range(38, 49)]
+    assert years[0] == "2016/17" and years[-1] == "2026/27"
 
 
-@pytest.mark.parametrize("ed", range(38, 48))
+@pytest.mark.parametrize("ed", range(38, 49))
 def test_every_category_present_and_nonempty(ed):
     cats = EDS[ed]["categories"]
     assert list(cats) == CATS
@@ -49,13 +49,13 @@ def test_scope_flags():
     for n in range(38, 44):
         assert EDS[n]["scope"] == "top10"
         assert all(len(c["individual"]) == 10 for c in EDS[n]["categories"].values())
-    for n in range(44, 48):
+    for n in range(44, 49):
         assert EDS[n]["scope"] == "full"
         assert sum(len(c["individual"]) for c in EDS[n]["categories"].values()) > 300
 
 
 # ---------- 完整性 ----------
-@pytest.mark.parametrize("ed", range(38, 48))
+@pytest.mark.parametrize("ed", range(38, 49))
 def test_ranks_times_fields(ed):
     for c, cat in EDS[ed]["categories"].items():
         ind = cat["individual"]
@@ -79,7 +79,7 @@ def test_category_time_bands_are_plausible():
         assert max(wins) / min(wins) < 1.4, f"{c} 冠軍時間跨度異常 {min(wins)}–{max(wins)}"
 
 
-@pytest.mark.parametrize("ed", range(44, 48))
+@pytest.mark.parametrize("ed", range(44, 49))
 def test_team_champion_recomputed_from_rules(ed):
     """章程 5.8：名次相加，A/B 取 5 人、C/D/E 取 4 人，分少者勝；同分比首名。"""
     for c, cat in EDS[ed]["categories"].items():
@@ -146,6 +146,8 @@ def test_schools_table_covers_all():
 
 
 def test_person_links_are_consistent():
+    # 使用者確認的跨組出賽（scripts/overrides.json 的人手判定），其第 48 屆一段不套用年齡規則
+    cross = {v["pid"] for v in json.loads((ROOT / "scripts/overrides.json").read_text(encoding="utf-8"))["preview48"].values() if "跨組" in v["basis"]}
     seen = defaultdict(list)
     for e in DATA["editions"]:
         for c, cat in e["categories"].items():
@@ -159,6 +161,8 @@ def test_person_links_are_consistent():
         for (e0, c0, _), (e1, c1, _) in zip(recs, recs[1:]):
             i0, i1, gap = "ABCDE".index(c0[1]), "ABCDE".index(c1[1]), e1 - e0
             move = i0 - i1
+            if e1 == 48 and pid in cross:
+                continue
             assert max(0, -(-gap // 2) - 1) <= move <= min(i0, gap // 2 + 1), f"{pid} 組別與年份不符 {e0}{c0}→{e1}{c1}"
 
 

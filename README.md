@@ -37,6 +37,30 @@ python -P -X utf8 scripts/forecast.py docs/data/race48.json docs/data/forecast48
 
 需要：`pip install xlrd pdfplumber`
 
+## 暫錄成績與官方核對（第 48 屆）
+
+教青局正式公布前，第 48 屆按大會公佈名單（`docs/data/official48.json`）暫錄入歷屆成績，該屆標記 `provisional: true`，歷屆成績頁顯示「尚待核對」。跨年配對沿用 `scripts/links.json`（`enrich.py` 讀取）。
+
+重建暫錄資料（在上面第 `enrich.py` 步之前加一步）：
+
+```powershell
+python -P -X utf8 scripts/provisional.py docs/data/results.json docs/data/official48.json docs/data/race48.json private/startlist48_bib.csv
+```
+
+官方公布後：
+
+1. 先下載官方個人賽及團體賽 PDF，核對差異（只讀）：
+
+```powershell
+python -P -X utf8 scripts/verify48.py <個人賽.pdf> <團體賽.pdf>
+```
+
+2. 逐項處理差異；官方姓名寫法與暫錄不同者，同步改 `scripts/links.json` 的鍵，否則跨年配對會改用自動規則
+3. `sources.json` 加第 48 屆，照「更新資料」重建（官方資料自動取代暫錄）
+4. `weather.py` 加比賽日期 2026-11-29 並重跑
+5. 重新產生 `supabase/002_seed_pids.sql` 並執行（否則新人的瀏覽次數不計）
+6. 檢查 `index.html` 版本號、分享圖 `og.png`（仍寫「十屆」），跑全部測試後才推送
+
 ## 自動測試
 
 ```powershell

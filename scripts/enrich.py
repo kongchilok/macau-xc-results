@@ -5,6 +5,7 @@
   2. 拼音正規化後一致（或其中一方缺）
   3. 每屆最多一筆；組別約每兩年升一級（E→A），升級幅度須合乎年份差（見 age_ok）
   不符合者拆開，並列入存疑清單。
+scripts/links.json 列明的紀錄（人手核實）不參與自動配對，直接沿用指定編號。
 """
 import csv, json, pathlib, re, sys
 from collections import Counter, defaultdict
@@ -60,12 +61,22 @@ data["schools"] = dict(sorted(schools.items()))
 def norm_pt(s):
     return re.sub(r"[^A-Z]", "", (s or "").upper())
 
+# 人手核實的配對（第 48 屆起；鍵「組別|姓名|學校代碼」）
+_lk = pathlib.Path(__file__).with_name("links.json")
+LINKS = json.loads(_lk.read_text(encoding="utf-8")) if _lk.exists() else {}
+linked = []
+
 groups = defaultdict(list)
 order = {ed["year"]: i for i, ed in enumerate(data["editions"])}
 edition_of = {ed["year"]: ed["edition"] for ed in data["editions"]}
 for ed in data["editions"]:
     for code, c in ed["categories"].items():
         for r in c["individual"]:
+            name = r["name_zh"] or r["name_pt"]
+            link = LINKS.get(str(ed["edition"]), {}).get(f"{code}|{name}|{schools.get(r['school_zh'], {}).get('abbr', '')}")
+            if link is not None:
+                linked.append((ed["year"], code, r, link))
+                continue
             key = (code[0], r["name_zh"] or norm_pt(r["name_pt"]))
             groups[key].append((ed["year"], code, r))
 
@@ -156,6 +167,17 @@ for key, recs in groups.items():
         pid_seq += 1
         for _, _, r in ch:
             r["pid"] = pid
+
+# 人手核實者：沿用指定編號；空字串＝新人，按一般規則給固定編號
+known = {r["pid"] for recs in groups.values() for _, _, r in recs}
+for year, code, r, link in linked:
+    if link and link in known:
+        r["pid"] = link
+        continue
+    if link:
+        review.append(((code[0], r["name_zh"]), (year, code, r), f"links.json 指定的編號 {link} 不存在"))
+    r["pid"] = f"p{edition_of[year]}{code}{r['rank']:03d}"
+    pid_seq += 1
 
 data["person_count"] = pid_seq
 # 應要求隱藏：姓名換成空白並加 hidden 標記（名次、成績、學校保留）

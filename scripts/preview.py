@@ -37,6 +37,8 @@ def pt_similar(a, b):
 # 歷屆人物
 people = defaultdict(list)
 for e in DATA["editions"]:
+    if e["edition"] >= ED:   # 只配對本屆之前的往績（本屆成績入庫後重跑，結果不變）
+        continue
     for c, cat in e["categories"].items():
         for r in cat["individual"]:
             people[r["pid"]].append({**r, "edition": e["edition"], "cat": c})

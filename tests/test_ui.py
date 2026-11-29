@@ -107,9 +107,9 @@ def test_home(page):
     expect(page.locator(".quick a")).to_have_count(10)
     expect(page.locator(".dock a")).to_have_count(4)
     expect(page.locator('.dock a[data-nav="home"]')).to_have_class("on")
-    champ = EDS[47]["categories"]["MA"]["individual"][0]
+    champ = EDS[48]["categories"]["MA"]["individual"][0]
     last = page.locator("#carousel .card").last         # 各組冠軍放最尾，標題寫明學年及屆數
-    expect(last.locator("h3")).to_have_text(f"{EDS[47]['year']}學年第47屆學界越野跑各組冠軍")
+    expect(last.locator("h3")).to_have_text(f"{EDS[48]['year']}學年第48屆學界越野跑各組冠軍")
     expect(last).to_contain_text(champ["name_zh"])
     expect(last).to_contain_text(champ["time"])
     expect(last).not_to_contain_text("最新一屆")
@@ -214,12 +214,12 @@ def test_records_page(page):
     best = min(all_ma, key=lambda r: r["seconds"])
     expect(page.locator(".rec-time")).to_have_text(best["time"])
     expect(page.locator("#trend polyline")).to_have_count(2)
-    expect(page.locator("#trend circle")).to_have_count(20)
+    expect(page.locator("#trend circle")).to_have_count(22)
     expect(page.locator(".board").first.locator(".row")).to_have_count(10)
-    expect(page.locator("#fin .bar")).to_have_count(4)
-    expect(page.locator(".board").nth(1).locator(".medal")).to_have_count(10)
+    expect(page.locator("#fin .bar")).to_have_count(5)
+    expect(page.locator(".board").nth(1).locator(".medal")).to_have_count(11)
     page.click("#trend summary")
-    expect(page.locator("#trend tbody tr")).to_have_count(10)
+    expect(page.locator("#trend tbody tr")).to_have_count(11)
     no_hscroll(page)
 
 
@@ -228,7 +228,7 @@ def test_records_chart_keyboard_tooltip(page):
     page.focus("#trend svg")
     expect(page.locator("#trend .tip")).to_be_visible()
     page.keyboard.press("ArrowLeft")
-    expect(page.locator("#trend .tip .th")).to_have_text("24/25")
+    expect(page.locator("#trend .tip .th")).to_have_text("25/26")
 
 
 def test_records_category_switch(page):
@@ -378,9 +378,9 @@ def test_status_on_profiles(page):
 
 # ---------- 嚴謹核對：網頁實際顯示與資料逐行一致 ----------
 def test_all_leaderboards_render_exactly(page):
-    """全部 10 屆 × 10 組排行榜：畫面上每行的名次、姓名、學校、校徽、成績與資料完全一致。"""
+    """全部 11 屆 × 10 組排行榜：畫面上每行的名次、姓名、學校、校徽、成績與資料完全一致。"""
     bad = []
-    for ed in range(38, 48):
+    for ed in range(38, 49):
         for c in ["MA", "MB", "MC", "MD", "ME", "FA", "FB", "FC", "FD", "FE"]:
             go(page, f"#/rank?t=ind&e={ed}&c={c}")
             got = page.evaluate("""() => [...document.querySelectorAll('.board .row')].map(r => [
@@ -651,12 +651,12 @@ def test_weather_on_rank_and_records(page):
     page.click(".wx summary")
     expect(page.locator(".wx .wx-note")).to_contain_text("天雨延期")
     go(page, "#/records?c=MA&go=wx")
-    expect(page.locator(".wxrow:not(.fc-row)")).to_have_count(len(DATA["editions"]))   # 另加今屆預測一行（比賽日前）
+    expect(page.locator(".wxrow:not(.fc-row)")).to_have_count(len([e for e in DATA["editions"] if not e.get("provisional")]))   # 暫錄屆次未補天氣；比賽日前另有預測行
     no_hscroll(page)
 
 
 def test_weather_data_sane():
-    eds = {e["edition"] for e in DATA["editions"]}
+    eds = {e["edition"] for e in DATA["editions"] if not e.get("provisional")}   # 換成官方成績時一併補天氣
     assert eds <= {w["edition"] for w in WX["races"]}
     for w in WX["races"]:
         assert 5 <= w["temp_min"] <= w["temp_max"] <= 35, w
@@ -1838,3 +1838,21 @@ def test_official_results_page(page):
     champ = next(t for t in off["teams"] if t["cat"] == "MD")
     assert scored[0][2] == champ["abbr"] and scored[0][0] == champ["score"]
     expect(page.locator(".board .row").first).to_contain_text(str(champ["score"]))
+
+
+def test_provisional_edition_banner_and_athletes(page):
+    """第 48 屆暫錄：歷屆成績頁（個人、團體）標明尚待核對，舊屆沒有；首次出賽者列為今屆參賽；賽前預覽仍按本屆之前的往績。"""
+    if not EDS[48].get("provisional"):
+        pytest.skip("第 48 屆已換成官方成績")
+    for h in ("#/rank?e=48&c=MA", "#/rank?t=team&e=48"):
+        go(page, h)
+        expect(page.locator(".banner.provisional")).to_contain_text("尚待")
+        no_hscroll(page)
+    go(page, "#/rank?e=47&c=MA")
+    expect(page.locator(".banner.provisional")).to_have_count(0)
+    new = next(r for c in EDS[48]["categories"].values() for r in c["individual"] if r["pid"].startswith("p48"))
+    go(page, f"#/p/{new['pid']}")
+    expect(page.locator(".st-line .st")).to_have_text("在讀・今屆參賽")
+    go(page, "#/preview?c=MA")
+    expect(page.locator(".pv-group").first).to_have_text("上屆同組參賽")
+    expect(page.locator(".pv-row").first).to_contain_text("上屆 男A")
