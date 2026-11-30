@@ -31,7 +31,7 @@ def build(official, race, start):
         for x in official["categories"][c]:
             name_zh, name_pt = pinyin[(c, x["a"], x["n"])]
             sec = x["t"] / 1000
-            shown = float(math.ceil(sec - 1e-6))   # 2021/22 起官方 PDF 以進位整秒為顯示成績
+            shown = float(math.floor(sec + 1e-6))  # 照大會成績紙印出的整秒（小數另存）；官方正式公布的取整方式由 verify48.py 核對
             rec = {"rank": x["p"], "name_zh": name_zh, "name_pt": name_pt,
                    "school_zh": school_zh[x["a"]], "school_pt": x["a"],
                    "seconds": shown, "time": fmt_time(shown)}

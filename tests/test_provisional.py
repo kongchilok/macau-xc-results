@@ -23,7 +23,7 @@ def test_matches_published_list(c):
     assert len(ours) == len(pub)
     for r, p in zip(ours, pub):
         assert (r["rank"], r["name_zh"] or r["name_pt"], r["school_pt"]) == (p["p"], p["n"], p["a"])
-        assert r["seconds"] == math.ceil(p["t"] / 1000 - 1e-6)
+        assert r["seconds"] == math.floor(p["t"] / 1000 + 1e-6)   # 大會成績紙印出的整秒
         assert r.get("precise", r["seconds"]) == pytest.approx(p["t"] / 1000)
         assert r["name_pt"]
         if p["id"]:

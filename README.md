@@ -44,7 +44,7 @@ python -P -X utf8 scripts/forecast.py docs/data/race48.json docs/data/forecast48
 重建暫錄資料（在上面第 `enrich.py` 步之前加一步）：
 
 ```powershell
-python -P -X utf8 scripts/provisional.py docs/data/results.json docs/data/official48.json docs/data/race48.json private/startlist48_bib.csv
+python -P -X utf8 scripts/provisional.py docs/data/results.json docs/data/official48.json docs/data/race48.json private/startlist48_bib_更正.csv
 ```
 
 官方公布後：
