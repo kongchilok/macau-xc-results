@@ -111,6 +111,88 @@ def parse_xls(path):
     return cats
 
 
+# ---------- 舊網站網頁（2006/07–2013/14，Big5／香港增補字符集）----------
+ZH_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+
+
+def read_old_html(path):
+    import html as _html
+    t = pathlib.Path(path).read_bytes().decode("big5hkscs", errors="strict")
+    t = re.sub(r"(?s)<(style|script)[^>]*>.*?</>", "", t)
+    rows = []
+    for tr in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", t):
+        cells = [_html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", c))).replace(" ", " ").strip()
+                 for c in re.findall(r"(?is)<td[^>]*>(.*?)</td>", tr)]
+        rows.append(cells)
+    return rows, t
+
+
+def legacy_time(s):
+    """舊網頁成績：「21:39.680」「06:19.074」「0'21"12.305」（時'分"秒）「0'03"08」→ (顯示整秒, 精確秒)。"""
+    s = s.replace('"', '"').strip()
+    m = re.fullmatch(r"(\d+)'(\d+)\"(\d+(?:\.\d+)?)", s)
+    if m:
+        raw = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+    else:
+        raw = to_seconds(s)
+    if raw is None:
+        return None, None
+    raw = round(raw, 3)
+    shown = float(math.ceil(raw - 1e-6))   # 進位至整秒（與 2021/22 起官方 PDF 一致）
+    return shown, (raw if abs(raw - shown) > 1e-6 else None)
+
+
+def parse_html_sheet(team_path, ind_path):
+    """2009/10–2013/14：Excel 匯出網頁，團體（sheet001）、個人（sheet002）分開，有中葡文。"""
+    cats = {}
+    rows, _ = read_old_html(team_path)
+    for cells in rows:
+        m = CAT_RE.search(" ".join(cells[:2]))
+        if not m or len(cells) < 3:
+            continue
+        rest = [c for c in cells[1:] if c and not re.match(r"Cat\.", c)]
+        zh = next((c for c in rest if CJK_RE.search(c)), "")
+        pt = next((c for c in rest if c and not CJK_RE.search(c)), "")
+        cats.setdefault(cat_code(m), {})["team_champion"] = {"school_zh": clean(zh), "school_pt": clean(pt)} if zh and "不足" not in zh else None
+    rows, _ = read_old_html(ind_path)
+    cur = None
+    for cells in rows:
+        m = CAT_RE.search(" ".join(cells[:1]))
+        if m and not re.fullmatch(r"\d+", cells[0]):
+            cur = cat_code(m); continue
+        if cur and cells and re.fullmatch(r"\d+", cells[0]) and len(cells) >= 6:
+            sec, precise = legacy_time(cells[5])
+            rec = {"rank": int(cells[0]), "name_zh": clean(cells[1]), "name_pt": clean(cells[2]),
+                   "school_zh": clean(cells[3]), "school_pt": clean(cells[4]), "seconds": sec, "time": fmt_time(sec)}
+            if precise:
+                rec["precise"] = precise
+            cats.setdefault(cur, {}).setdefault("individual", []).append(rec)
+    return cats
+
+
+def parse_html_list(path):
+    """2006/07–2008/09：純文字表格，只有中文姓名、中文校名、成績；名次寫「第一名」，同名次重複。"""
+    cats = {}
+    rows, t = read_old_html(path)
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))
+    import html as _html
+    text = _html.unescape(text).replace(" ", " ")
+    head = text.find("團體獎")
+    body, team = (text[:head], text[head:]) if head >= 0 else (text, "")
+    for m in re.finditer(r"(男|女)子([A-E])組：(.*?)(?=(?:男|女)子[A-E]組：|$)", body):
+        code = ("M" if m.group(1) == "男" else "F") + m.group(2)
+        for r in re.finditer(r"第([一二三四五六七八九十])名 (.+?) (\S+) ((?:\d+'\d+\"[\d.]+)|(?:\d+:\d+(?:\.\d+)?))(?= |$)", m.group(3)):
+            sec, precise = legacy_time(r.group(4))
+            rec = {"rank": ZH_NUM[r.group(1)], "name_zh": clean(r.group(2)), "name_pt": "",
+                   "school_zh": clean(r.group(3)), "school_pt": "", "seconds": sec, "time": fmt_time(sec)}
+            if precise:
+                rec["precise"] = precise
+            cats.setdefault(code, {}).setdefault("individual", []).append(rec)
+    for m in re.finditer(r"(男|女)子([A-E])組 (\S+)", team):
+        cats.setdefault(("M" if m.group(1) == "男" else "F") + m.group(2), {})["team_champion"] = {"school_zh": clean(m.group(3)), "school_pt": ""}
+    return cats
+
+
 # ---------- PDF 個人賽（2021/22 起）----------
 def headings_above(page, top):
     """回傳頁面上位於 top 之上最近的組別標題。"""
@@ -190,6 +272,10 @@ def main(raw_dir, out_path):
         stem = y["year"].replace("/", "-")
         if y["format"] == "xls":
             cats = parse_xls(raw / f"{stem}_all.xls")
+        elif y["format"] == "html_sheet":
+            cats = parse_html_sheet(raw / f"{stem}_team.htm", raw / f"{stem}_individual.htm")
+        elif y["format"] == "html_list":
+            cats = parse_html_list(raw / f"{stem}_all.htm")
         else:
             cats = {}
             parse_pdf_individual(raw / f"{stem}_individual.pdf", cats)
@@ -204,8 +290,10 @@ def main(raw_dir, out_path):
                     "individual": ind,
                     "team_champion": c.get("team_champion"),
                 }
+        if y.get("legacy"):   # 起點、終點及路面與第 38 屆起不同，成績只供參考
+            ordered = {k: v for k, v in ordered.items()}
         editions.append({
-            "year": y["year"], "edition": y["edition"],
+            "year": y["year"], "edition": y["edition"], **({"legacy": True} if y.get("legacy") else {}),
             "scope": "top10" if all(len(v["individual"]) <= 10 for v in ordered.values()) else "full",
             "source_ids": y["files"],
             "categories": ordered,

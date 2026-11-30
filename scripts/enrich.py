@@ -179,6 +179,27 @@ for year, code, r, link in linked:
     r["pid"] = f"p{edition_of[year]}{code}{r['rank']:03d}"
     pid_seq += 1
 
+# 使用者確認為同一人的編號（scripts/overrides.json 的 same_person）：合併為第一次出賽的編號
+_ov = pathlib.Path(__file__).with_name("overrides.json")
+_groups = json.loads(_ov.read_text(encoding="utf-8")).get("same_person", {}).get("groups", []) if _ov.exists() else []
+_first = {}
+for ed in sorted(data["editions"], key=lambda e: e["edition"]):
+    for c in ed["categories"].values():
+        for r in c["individual"]:
+            _first.setdefault(r["pid"], ed["edition"])
+_remap = {}
+for g in _groups:
+    present = [p for p in g if p in _first]
+    if len(present) < 2:
+        continue
+    keep = min(present, key=lambda p: (_first[p], p))
+    _remap.update({p: keep for p in present if p != keep})
+for ed in data["editions"]:
+    for c in ed["categories"].values():
+        for r in c["individual"]:
+            r["pid"] = _remap.get(r["pid"], r["pid"])
+pid_seq -= len(_remap)
+
 data["person_count"] = pid_seq
 # 應要求隱藏：姓名換成空白並加 hidden 標記（名次、成績、學校保留）
 _red = pathlib.Path(__file__).with_name("redactions.json")

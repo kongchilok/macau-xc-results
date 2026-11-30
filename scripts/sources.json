@@ -1,6 +1,17 @@
 {
+  "_note": "legacy: true＝第 28 至 37 屆（2006/07–2015/16），起點、終點及路面與第 38 屆起不同，成績只供參考；files 為數字者是教青局 portal 檔案編號，為網址者是舊網站網頁（Big5／HKSCS）。2005/06 及以前官網未有越野跑成績。",
   "base": "https://portal.dsedj.gov.mo/webdsejspace/addon/upload/Upload_viewfile_page.jsp?id=",
   "years": [
+    {"year": "2006/07", "edition": 28, "format": "html_list", "legacy": true, "files": {"all": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/0607/local/running-c.htm"}},
+    {"year": "2007/08", "edition": 29, "format": "html_list", "legacy": true, "files": {"all": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/0708/local/running-c.htm"}},
+    {"year": "2008/09", "edition": 30, "format": "html_list", "legacy": true, "files": {"all": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/0809/local/running-c.htm"}},
+    {"year": "2009/10", "edition": 31, "format": "html_sheet", "legacy": true, "files": {"team": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/0910/local/corta_mato.files/sheet001.htm", "individual": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/0910/local/corta_mato.files/sheet002.htm"}},
+    {"year": "2010/11", "edition": 32, "format": "html_sheet", "legacy": true, "files": {"team": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/1011/local/corta_mato.files/sheet001.htm", "individual": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/1011/local/corta_mato.files/sheet002.htm"}},
+    {"year": "2011/12", "edition": 33, "format": "html_sheet", "legacy": true, "files": {"team": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/1112/local/corta_mato.files/sheet001.htm", "individual": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/1112/local/corta_mato.files/sheet002.htm"}},
+    {"year": "2012/13", "edition": 34, "format": "html_sheet", "legacy": true, "files": {"team": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/1213/local/corta_mato.files/sheet001.htm", "individual": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/1213/local/corta_mato.files/sheet002.htm"}},
+    {"year": "2013/14", "edition": 35, "format": "html_sheet", "legacy": true, "files": {"team": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/1314/local/corta_mato.files/sheet001.htm", "individual": "https://www.dsedj.gov.mo/~webdsej/www/dsejnews/ce/result/sport/1314/local/corta_mato.files/sheet002.htm"}},
+    {"year": "2014/15", "edition": 36, "format": "xls", "legacy": true, "files": {"all": 39009}},
+    {"year": "2015/16", "edition": 37, "format": "xls", "legacy": true, "files": {"all": 43572}},
     {"year": "2016/17", "edition": 38, "format": "xls", "files": {"all": 48171}},
     {"year": "2017/18", "edition": 39, "format": "xls", "files": {"all": 54088}},
     {"year": "2018/19", "edition": 40, "format": "xls", "files": {"all": 59869}},
