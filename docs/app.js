@@ -441,6 +441,8 @@
     if (!pv || !race) return;
     const entered = new Map();
     for (const [cat, v] of Object.entries(pv.categories)) for (const s of v.starters) entered.set(s.pid, { cat, school: s.school_zh });
+    // 成績公佈名單內有往績編號、但賽前預覽未配對者（賽後人手核實），同屬今屆參賽
+    for (const [cat, rows] of Object.entries((DB.official && DB.official.categories) || {})) for (const r of rows) if (r.id && !entered.has(r.id)) entered.set(r.id, { cat, school: zhOfAbbr(r.a) });
     const unsure = new Set(pv.ambiguous_pids || []);
     for (const p of PEOPLE.values()) {
       const last = p.recs.at(-1);
