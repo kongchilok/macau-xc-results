@@ -146,6 +146,9 @@ def test_schools_table_covers_all():
 
 
 def test_person_links_are_consistent():
+    # 使用者確認的跨組同一人（scripts/overrides.json 的 same_person）不套用年齡規則
+    _ov = json.loads((ROOT / "scripts/overrides.json").read_text(encoding="utf-8"))
+    merged = {p for g in _ov.get("same_person", {}).get("groups", []) for p in g}
     seen = defaultdict(list)
     for e in DATA["editions"]:
         for c, cat in e["categories"].items():
@@ -159,6 +162,8 @@ def test_person_links_are_consistent():
         for (e0, c0, _), (e1, c1, _) in zip(recs, recs[1:]):
             i0, i1, gap = "ABCDE".index(c0[1]), "ABCDE".index(c1[1]), e1 - e0
             move = i0 - i1
+            if pid in merged:
+                continue
             assert max(0, -(-gap // 2) - 1) <= move <= min(i0, gap // 2 + 1), f"{pid} 組別與年份不符 {e0}{c0}→{e1}{c1}"
 
 
@@ -315,3 +320,11 @@ def test_redaction_hides_name_but_keeps_rank(tmp_path):
     r = e47["categories"]["MB"]["individual"][1]
     assert r["hidden"] and r["name_zh"] == "" and r["name_pt"] == "" and r["rank"] == 2 and r["time"] == target["time"]
     assert out["hidden_count"] == 1
+
+
+def test_same_person_merged():
+    """使用者確認的跨組同一人：只剩一個編號。"""
+    _ov = json.loads((ROOT / "scripts/overrides.json").read_text(encoding="utf-8"))
+    pids = {r["pid"] for e in DATA["editions"] for c in e["categories"].values() for r in c["individual"]}
+    for g in _ov["same_person"]["groups"]:
+        assert len(set(g) & pids) == 1, g
