@@ -17,7 +17,9 @@ for ed in data["editions"]:
         issues = []
         if not ind:
             issues.append("無個人成績")
-        if ranks and ranks != list(range(1, len(ranks) + 1)):
+        # 允許並列（同名次重複，下一名次順延，例：1、2、2、4；第 30 屆原檔有此情況）
+        expected = [r["rank"] if i and r["rank"] == ind[i - 1]["rank"] and r["seconds"] == ind[i - 1]["seconds"] else i + 1 for i, r in enumerate(ind)]
+        if ranks and ranks != expected:
             dup = len(ranks) - len(set(ranks))
             issues.append(f"名次不連續（重複 {dup}，最大 {max(ranks)}，共 {len(ranks)}）")
         secs = [math.ceil(r["seconds"] - 1e-6) for r in ind if r["seconds"] is not None]  # 以官方顯示成績（整秒）比較；同秒內精確次序以官方名次為準

@@ -11,9 +11,9 @@
       edition: (n) => `第${n}屆`, latestChamps: (y, n) => `${y}學年第${n}屆學界越野跑各組冠軍`, medalTitle: "學校團體冠軍榜",
       medalNote: (a, b) => `只計算團體冠軍，統計期間為 ${a} 至 ${b}`, fastest: "近十一屆最快成績", fastestNote: "各屆賽道距離或有不同，成績未按距離調整。",
       streak: "團體冠軍連續衛冕", streakNote: "由最新一屆起向前計算連續奪得團體冠軍的屆數", kings: "個人冠軍次數最多",
-      kingsNote: "近十一屆個人賽奪冠次數", times: "次", years: "連冠", quick: "最新一屆成績", quickAll: "全部成績",
+      kingsNote: "歷屆個人賽奪冠次數（第 28 屆起）", times: "次", years: "連冠", quick: "最新一屆成績", quickAll: "全部成績",
       individual: "個人賽", team: "團體賽", top10: "該屆官方只公布每組前十名。", runners: (n) => `${n} 人完成賽事`,
-      teamChamps: "各組團體冠軍", noTeam: "參賽隊伍不足，未設團體獎", medalAll: "團體冠軍總數（近十一屆）",
+      teamChamps: "各組團體冠軍", noTeam: "參賽隊伍不足，未設團體獎", medalAll: "團體冠軍總數（第 28 屆起）",
       secShort: "中學", priShort: "小學", total: "合計",
       noResult: "沒有符合的運動員或學校", races: "參賽次數", best: "最佳名次", wins: "冠軍次數",
       history: "歷屆成績", rankTrend: "名次變化", schoolLbl: "學校", wipTitle: "紀錄與趨勢", wipText: "本頁尚在開發：待補齊各屆章程所列的比賽距離後，將提供各組歷屆紀錄及冠軍成績趨勢。",
@@ -21,6 +21,7 @@
       distBanner: (k, d, r) => `${d ? `第 48 屆本組距離：秩序冊為 ${d.toLocaleString()} 米，章程${r ? "為 " + r.toLocaleString() + " 米" : "未有列明"}${r && r !== d ? "（兩者不一致，以秩序冊為準）" : ""}。` : ""}${k ? `已知 ${k} 屆的比賽距離，其餘從缺。` : "過往各屆距離未有資料，"}以下紀錄及趨勢未按距離調整。`,
       distSched: "秩序冊", distRules: "章程", distDiffer: "兩者不一致，以比賽當日秩序冊為準", distSame: "兩者一致",
       recordTitle: (c) => `${c} · 近十一屆最快成績`, trendTitle: "冠軍及第十名成績走勢", champTime: "冠軍", tenthTime: "第十名",
+      legacy: "第 28 至 37 屆（2006/07 至 2015/16 學年）的起點、終點及路面與現時不同，成績只供參考，不與近年成績比較；最快成績、紀錄及走勢只計第 38 屆起。", legacyTag: "只供參考",
       provisional: (n) => `第 ${n} 屆成績按大會公佈名單暫錄，尚待與教育及青年發展局正式公布的成績核對。`, top10Title: "近十一屆最快十名", finTitle: "完成人數", finNote: "第 38 至 43 屆官方只公布每組前十名，故未有完整人數。", teamHist: "歷屆團體冠軍", streakNow: (n) => `現已連續 ${n} 屆奪冠`,
       rangeSub: (a, b) => `${a} 至 ${b}`, asOf: (n) => `截至第${n}屆`, skip: "跳至主要內容", searchLabel: "搜尋運動員或學校", navLabel: "主選單",
       langAria: "Switch to English", loadFail: "資料載入失敗", loadFailText: "請檢查網絡連線後再試。", retry: "重新載入",
@@ -85,7 +86,7 @@
       athCount: (n) => `共 ${n} 名運動員`, athMore: (n) => `顯示更多（尚有 ${n} 名）`, athAllSchools: "所有學校", athSortNote: "按冠軍次數、獎牌數目及最佳名次排列。",
       athWins: (n) => `冠軍 ${n} 次`, athMedals: (n) => `獎牌 ${n} 面`, athBest: (n) => `最佳第${n}名`, athNone: "沒有符合篩選條件的運動員。",
       schCount: (n) => `共 ${n} 間學校`, schTitles: "團體冠軍", schAthletes: "參賽運動員", schIndWins: "個人冠軍", schMedals: "個人獎牌",
-      schTeamList: "團體冠軍紀錄", schMedalList: "個人獎牌得主（前三名）", schCurrent: (n) => `第${n}屆參賽運動員`, schRoster: "歷屆參賽運動員", schNoTitle: "近十一屆未有團體冠軍。", schNoMedal: "近十一屆未有個人獎牌。", schSortNote: "按團體冠軍數目及參賽人數排列。",
+      schTeamList: "團體冠軍紀錄", schMedalList: "個人獎牌得主（前三名）", schCurrent: (n) => `第${n}屆參賽運動員`, schRoster: "歷屆參賽運動員", schNoTitle: "第 28 屆起未有團體冠軍。", schNoMedal: "第 28 屆起未有個人獎牌。", schSortNote: "按團體冠軍數目及參賽人數排列。",
       schFormer: "舊校名：", schViewRank: "查看團體賽成績",
       wxTitle: "比賽當日天氣", wxTemp: "氣溫", wxRh: "相對濕度", wxWind: "風速", wxRainY: "有雨", wxRainN: "無雨", wxImpact: "估計影響",
       wxSlow: (a, b) => b === 0 ? "幾乎無影響" : `約慢 ${a}% 至 ${b}%`, wx_good: "有利", wx_mild: "略受影響", wx_hard: "受影響", wx_severe: "明顯受影響",
@@ -144,9 +145,9 @@
       edition: (n) => `${n}th edition`, latestChamps: (y, n) => `${y} · ${n}th Inter-school Cross Country: category champions`, medalTitle: "School team titles",
       medalNote: (a, b) => `Team titles only, ${a} to ${b}`, fastest: "Fastest times, last 11 editions", fastestNote: "Course distance may differ between years; times are not distance-adjusted.",
       streak: "Active team streaks", streakNote: "Consecutive team titles up to the latest edition", kings: "Most individual titles",
-      kingsNote: "Individual wins in the last 11 editions", times: "×", years: "in a row", quick: "Latest results", quickAll: "All results",
+      kingsNote: "Individual wins since edition 28", times: "×", years: "in a row", quick: "Latest results", quickAll: "All results",
       individual: "Individual", team: "Teams", top10: "Only the top 10 per category were published this year.", runners: (n) => `${n} finishers`,
-      teamChamps: "Team champions", noTeam: "Not awarded (too few teams)", medalAll: "Team titles (last 11 editions)",
+      teamChamps: "Team champions", noTeam: "Not awarded (too few teams)", medalAll: "Team titles (since edition 28)",
       secShort: "Sec", priShort: "Pri", total: "Total",
       noResult: "No matching student or school", races: "Races", best: "Best place", wins: "Wins",
       history: "Results by year", rankTrend: "Placing trend", schoolLbl: "School", wipTitle: "Records & trends", wipText: "Coming soon: category records and winning-time trends will be added once course distances for each year are confirmed.",
@@ -154,6 +155,7 @@
       distBanner: (k, d, r) => `${d ? `Edition 48 distance for this category: ${d.toLocaleString()} m in the race schedule, ${r ? r.toLocaleString() + " m" : "not listed"} in the rules${r && r !== d ? " (they differ; the race schedule applies)" : ""}. ` : ""}${k ? `Known for ${k} past editions. ` : "Past distances are not available, so "}records and trends are not distance-adjusted.`,
       distSched: "Race schedule", distRules: "Rules", distDiffer: "They differ; the race-day schedule applies", distSame: "Both agree",
       recordTitle: (c) => `${c} · fastest in 11 editions`, trendTitle: "Winning and 10th-place times", champTime: "Winner", tenthTime: "10th place",
+      legacy: "Editions 28 to 37 (2006/07 to 2015/16) used a different start, finish and running surface, so their times are for reference only and are not compared with recent years; fastest times, records and trends count edition 38 onwards only.", legacyTag: "reference only",
       provisional: (n) => `Edition ${n} results are provisional (from the organiser's posted lists) and have not yet been checked against the official DSEDJ publication.`, top10Title: "Ten fastest, last 11 editions", finTitle: "Finishers", finNote: "Only the top 10 per category were published for editions 38 to 43, so totals are unavailable.", teamHist: "Team champions by year", streakNow: (n) => `${n} in a row`,
       rangeSub: (a, b) => `${a} to ${b}`, asOf: (n) => `Up to edition ${n}`, skip: "Skip to main content", searchLabel: "Search students or schools", navLabel: "Main menu",
       langAria: "切換至中文", loadFail: "Data failed to load", loadFailText: "Check your connection and try again.", retry: "Reload",
@@ -218,7 +220,7 @@
       athCount: (n) => `${n} athletes`, athMore: (n) => `Show more (${n} left)`, athAllSchools: "All schools", athSortNote: "Sorted by wins, medals and best placing.",
       athWins: (n) => `${n} win${n > 1 ? "s" : ""}`, athMedals: (n) => `${n} medal${n > 1 ? "s" : ""}`, athBest: (n) => `Best #${n}`, athNone: "No athletes match these filters.",
       schCount: (n) => `${n} schools`, schTitles: "Team titles", schAthletes: "Athletes", schIndWins: "Individual wins", schMedals: "Medals",
-      schTeamList: "Team titles", schMedalList: "Individual medallists (top 3)", schCurrent: (n) => `Entered for edition ${n}`, schRoster: "All athletes", schNoTitle: "No team titles in the last 11 editions.", schNoMedal: "No individual medals in the last 11 editions.", schSortNote: "Sorted by team titles and number of athletes.",
+      schTeamList: "Team titles", schMedalList: "Individual medallists (top 3)", schCurrent: (n) => `Entered for edition ${n}`, schRoster: "All athletes", schNoTitle: "No team titles since edition 28.", schNoMedal: "No individual medals since edition 28.", schSortNote: "Sorted by team titles and number of athletes.",
       schFormer: "Former name: ", schViewRank: "See team results",
       wxTitle: "Race-day weather", wxTemp: "Temperature", wxRh: "Humidity", wxWind: "Wind", wxRainY: "Rain", wxRainN: "Dry", wxImpact: "Estimated effect",
       wxSlow: (a, b) => b === 0 ? "Negligible" : `About ${a}% to ${b}% slower`, wx_good: "Favourable", wx_mild: "Slightly affected", wx_hard: "Affected", wx_severe: "Strongly affected",
@@ -397,7 +399,7 @@
         for (const r of ed.categories[c].individual) {
           let p = PEOPLE.get(r.pid);
           if (!p) { p = { pid: r.pid, name_zh: r.name_zh, name_pt: r.name_pt, hidden: !!r.hidden, recs: [], schools: new Set(), gender: c[0] }; PEOPLE.set(r.pid, p); }
-          p.recs.push({ ...r, year: ed.year, edition: ed.edition, cat: c, scope: ed.scope });
+          p.recs.push({ ...r, year: ed.year, edition: ed.edition, cat: c, scope: ed.scope, legacy: !!ed.legacy });
           p.schools.add(r.school_zh);
           if (!p.name_zh && r.name_zh) p.name_zh = r.name_zh;
         }
@@ -509,7 +511,7 @@
   function entryTiles() {
     const zh = lang === "zh";
     const tiles = [
-      { href: "#/rank", nav: "rank", t: zh ? "歷屆成績" : "Results by year", d: zh ? "第 38 至 48 屆各組個人及團體名次" : "Individual and team placings, editions 38 to 48" },
+      { href: "#/rank", nav: "rank", t: zh ? "歷屆成績" : "Results by year", d: zh ? "第 28 至 48 屆各組個人及團體名次" : "Individual and team placings, editions 28 to 48" },
       { href: "#/athletes", nav: "athletes", t: zh ? "運動員名錄" : "Athlete directory", d: zh ? "按性別、組別、學校篩選，查看個人歷屆成績" : "Filter by gender, category or school" },
       { href: "#/athletes?tab=schools", nav: "athletes", t: zh ? "學校資料" : "Schools", d: zh ? "各校團體冠軍、獎牌得主及參賽運動員" : "Team titles, medallists and athletes" },
       { href: "#/records", nav: "records", t: zh ? "紀錄與趨勢" : "Records & trends", d: zh ? "最快成績、成績走勢及歷屆比賽天氣" : "Fastest times, trends and race-day weather" },
@@ -530,7 +532,7 @@
 
     const fastest = CATS.map((c) => {
       let best = null;
-      for (const e of DB.editions) { const r = e.categories[c].individual[0]; if (r && r.seconds && (!best || r.seconds < best.r.seconds)) best = { r, y: e.year }; }
+      for (const e of DB.editions) { if (e.legacy) continue; const r = e.categories[c].individual[0]; if (r && r.seconds && (!best || r.seconds < best.r.seconds)) best = { r, y: e.year }; }
       return { c, ...best };
     });
     const fastRows = fastest.map(({ c, r, y }) => r ? `<a class="mini-row ${c[0] === "M" ? "m" : "f"}" href="#/p/${r.pid}"><span class="cat">${catLabel(c)}</span><span class="who">${esc(lang === "zh" ? (r.name_zh || r.name_pt) : r.name_pt)}<small>${yearShort(y)}</small></span><span class="t">${fmt(r.seconds)}</span></a>` : "").join("");
@@ -549,7 +551,7 @@
 
     const cards = [
       { cls: "c-gold", sub: t("medalNote", years.at(-1), years[0]), title: t("medalTitle"), body: `<div class="bars">${medalRows}</div>`, more: "#/athletes?tab=schools" },
-      { cls: "c-steel", sub: t("rangeSub", years.at(-1), years[0]), title: t("fastest"), body: `<div class="mini">${fastRows}</div>`, note: t("fastestNote"), more: "#/records" },
+      { cls: "c-steel", sub: t("rangeSub", DB.editions.filter((e) => !e.legacy).at(-1).year, years[0]), title: t("fastest"), body: `<div class="mini">${fastRows}</div>`, note: t("fastestNote"), more: "#/records" },
       { cls: "c-green", sub: t("asOf", ed.edition), title: t("streak"), body: `<div class="mini">${streakRows}</div>`, note: t("streakNote"), more: `#/rank?t=team&e=${ed.edition}` },
       { cls: "c-gold", sub: t("kingsNote"), title: t("kings"), body: `<div class="mini">${kingRows}</div>`, more: "#/athletes?k=champ" },
       { cls: "c-green", title: t("latestChamps", ed.year, ed.edition), body: `<div class="mini">${champRows}</div>`, more: `#/rank?e=${ed.edition}&c=MA` },
@@ -724,7 +726,8 @@
   }
 
   /* ---------- 排行榜 ---------- */
-  const provisionalNote = (ed) => (ed.provisional ? `<p class="banner provisional">${esc(t("provisional", ed.edition))}</p>` : "");
+  const provisionalNote = (ed) => (ed.provisional ? `<p class="banner provisional">${esc(t("provisional", ed.edition))}</p>` : "")
+    + (ed.legacy ? `<p class="banner legacy">${esc(t("legacy"))}</p>` : "");
   function renderRank(params) {
     const tab = params.get("t") || "ind";
     const edNo = Number(params.get("e")) || LATEST.edition;
@@ -868,7 +871,7 @@
         <a class="tl" href="#/rank?e=${r.edition}&c=${r.cat}&hl=${r.pid}">
           <span class="yr">${yearShort(r.year)}<small>${t("edition", r.edition)}</small></span>
           <span class="info"><b>${esc(catLong(r.cat))}</b><br>${schoolLine(r.school_zh)}${(() => { const w = wxFor(r.edition, r.cat); return w ? `<span class="tl-wx">${esc(t("wxShort", Math.round(w.temp_avg), w.rh_avg))}${w.rain_reports > 0 ? " · " + t("wxRainY") : ""}</span>` : ""; })()}</span>
-          <span class="res"><div class="pos ${pos(r.rank)}">${t("placeShort", r.rank)}</div><div class="tm">${fmt(r.seconds)}</div></span>
+          <span class="res"><div class="pos ${pos(r.rank)}">${t("placeShort", r.rank)}</div><div class="tm">${fmt(r.seconds)}</div>${r.legacy ? `<small class="legacy-tag">${esc(t("legacyTag"))}</small>` : ""}</span>
         </a>`).join("")}</div>`;
     trackProfileView(pid);
     $("#cardBtn").onclick = () => openCard(p);
@@ -892,7 +895,7 @@
     const rows = [...medals].sort((a, b) => a.rank - b.rank || b.edition - a.edition).slice(0, 5);
     for (const r of newest) { if (rows.length >= 5) break; if (r.rank > CARD_MEDAL) rows.push(r); }
     const catZh = (c) => `${c[0] === "M" ? "男子" : "女子"}${c[1]}組`;
-    const pbRecs = p.recs.filter((r) => r.cat === last.cat && r.seconds);
+    const pbRecs = p.recs.filter((r) => r.cat === last.cat && r.seconds && !r.legacy);
     const pb = pbRecs.length ? pbRecs.reduce((a, b) => (b.seconds < a.seconds ? b : a)) : null;
     const st = p.status;
     const status = !st ? null : st.code === "active" ? `在讀・第 ${DB.race.edition} 屆參賽` : st.code === "unsure" ? null : t("st_" + st.code);
@@ -2178,7 +2181,8 @@
     const cat = CATS.includes(params.get("c")) ? params.get("c") : "MA";
     const g = cat[0];
     const go = (c) => { location.replace("#/records?c=" + c); };
-    const eds = [...DB.editions].sort((a, b) => a.edition - b.edition); // 舊→新
+    const allEds = [...DB.editions].sort((a, b) => a.edition - b.edition); // 舊→新
+    const eds = allEds.filter((e) => !e.legacy);   // 第 28 至 37 屆賽道不同，成績只供參考：最快成績、走勢不計
     const xs = eds.map((e) => yearShort(e.year));
     const champ = eds.map((e) => e.categories[cat].individual[0]?.seconds ?? null);
     const tenth = eds.map((e) => e.categories[cat].individual[9]?.seconds ?? null);
@@ -2188,7 +2192,7 @@
     const dist = DB.distances;
     const known = dist ? Object.values(dist.years).filter((v) => v != null).length : 0;
     const fullEds = eds.filter((e) => e.scope === "full");
-    const teamRows = [...eds].reverse().map((e) => ({ e, tc: e.categories[cat].team_champion }));
+    const teamRows = [...allEds].reverse().map((e) => ({ e, tc: e.categories[cat].team_champion }));
     // 連冠計算（由新到舊）
     let streak = 0; for (const { tc } of teamRows) { if (tc && tc.school_zh === teamRows[0].tc?.school_zh) streak++; else break; }
     const catBtns = (letters) => letters.split("").map((l) => `<button class="${cat === g + l ? "on" : ""}" data-c="${g + l}">${l}</button>`).join("");

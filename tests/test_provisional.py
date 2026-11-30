@@ -51,7 +51,7 @@ def test_disqualified_runner_removed():
 @provisional
 def test_enrich_is_stable_with_links(tmp_path):
     (tmp_path / "scripts").mkdir(); (tmp_path / "docs/data").mkdir(parents=True)
-    for f in ("scripts/enrich.py", "scripts/links.json", "scripts/redactions.json", "docs/data/results.json", "docs/data/race48.json"):
+    for f in ("scripts/enrich.py", "scripts/links.json", "scripts/redactions.json", "scripts/overrides.json", "docs/data/results.json", "docs/data/race48.json"):
         shutil.copy(ROOT / f, tmp_path / f)
     subprocess.run([sys.executable, "-P", "-X", "utf8", "scripts/enrich.py", "docs/data/results.json", "review.csv"], cwd=tmp_path, check=True, capture_output=True)
     out = json.loads((tmp_path / "docs/data/results.json").read_text(encoding="utf-8"))

@@ -217,7 +217,7 @@ def test_records_page(page):
     expect(page.locator("#trend circle")).to_have_count(22)
     expect(page.locator(".board").first.locator(".row")).to_have_count(10)
     expect(page.locator("#fin .bar")).to_have_count(5)
-    expect(page.locator(".board").nth(1).locator(".medal")).to_have_count(11)
+    expect(page.locator(".board").nth(1).locator(".medal")).to_have_count(21)   # 團體冠軍歷史包括第 28 至 37 屆
     page.click("#trend summary")
     expect(page.locator("#trend tbody tr")).to_have_count(11)
     no_hscroll(page)
@@ -378,9 +378,9 @@ def test_status_on_profiles(page):
 
 # ---------- 嚴謹核對：網頁實際顯示與資料逐行一致 ----------
 def test_all_leaderboards_render_exactly(page):
-    """全部 11 屆 × 10 組排行榜：畫面上每行的名次、姓名、學校、校徽、成績與資料完全一致。"""
+    """全部 21 屆 × 10 組排行榜：畫面上每行的名次、姓名、學校、校徽、成績與資料完全一致。"""
     bad = []
-    for ed in range(38, 49):
+    for ed in range(28, 49):
         for c in ["MA", "MB", "MC", "MD", "ME", "FA", "FB", "FC", "FD", "FE"]:
             go(page, f"#/rank?t=ind&e={ed}&c={c}")
             got = page.evaluate("""() => [...document.querySelectorAll('.board .row')].map(r => [
@@ -651,12 +651,12 @@ def test_weather_on_rank_and_records(page):
     page.click(".wx summary")
     expect(page.locator(".wx .wx-note")).to_contain_text("天雨延期")
     go(page, "#/records?c=MA&go=wx")
-    expect(page.locator(".wxrow:not(.fc-row)")).to_have_count(len([e for e in DATA["editions"] if not e.get("provisional")]))   # 暫錄屆次未補天氣；比賽日前另有預測行
+    expect(page.locator(".wxrow:not(.fc-row)")).to_have_count(len([e for e in DATA["editions"] if not e.get("provisional") and not e.get("legacy")]))   # 暫錄屆次未補天氣；比賽日前另有預測行
     no_hscroll(page)
 
 
 def test_weather_data_sane():
-    eds = {e["edition"] for e in DATA["editions"] if not e.get("provisional")}   # 換成官方成績時一併補天氣
+    eds = {e["edition"] for e in DATA["editions"] if not e.get("provisional") and not e.get("legacy")}   # 第 28 至 37 屆未有天氣資料   # 換成官方成績時一併補天氣
     assert eds <= {w["edition"] for w in WX["races"]}
     for w in WX["races"]:
         assert 5 <= w["temp_min"] <= w["temp_max"] <= 35, w
@@ -1870,3 +1870,24 @@ def test_official_corrections_and_current_status(page):
     expect(page.locator(".board")).to_contain_text("李籽瑩")
     go(page, "#/live?c=MD")
     expect(page.locator(".board .row").nth(82)).to_contain_text("7:05")
+
+
+def test_legacy_editions_reference_only(page):
+    """第 28 至 37 屆：歷屆成績頁註明成績只供參考；最快成績及走勢不計；個人頁舊屆成績加「只供參考」。"""
+    legacy = [n for n, e in EDS.items() if e.get("legacy")]
+    assert legacy == list(range(28, 38))
+    for h in ("#/rank?e=28&c=MA", "#/rank?t=team&e=33"):
+        go(page, h)
+        expect(page.locator(".banner.legacy")).to_contain_text("只供參考")
+        no_hscroll(page)
+    go(page, "#/rank?e=38&c=MA")
+    expect(page.locator(".banner.legacy")).to_have_count(0)
+    go(page, "#/records?c=MA")
+    newest = [e for e in DATA["editions"] if not e.get("legacy")]
+    best = min((r for e in newest for r in e["categories"]["MA"]["individual"]), key=lambda r: r["seconds"])
+    expect(page.locator(".rec-time")).to_have_text(best["time"])
+    expect(page.locator("#trend circle")).to_have_count(2 * len(newest))
+    # 有舊屆紀錄的運動員
+    pid = next(r["pid"] for r in EDS[30]["categories"]["ME"]["individual"] if any(r["pid"] == x["pid"] for c in EDS[38]["categories"].values() for x in c["individual"]))
+    go(page, f"#/p/{pid}")
+    expect(page.locator(".tl .legacy-tag").first).to_have_text("只供參考")

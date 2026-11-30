@@ -51,7 +51,19 @@ EXTRA_ABBR = {
     "新華學校": "XH",            # Escola Xin Hua
     "澳門工聯職業技術中學": "ETP",
     "青洲小學": "IV",            # 即澳門中華總商會附設青洲中學（使用者確認同一間學校）
+    # 第 28 至 37 屆才出現的學校（自訂代碼，只用於網址及生成校徽）
+    "北區中葡小學": "EPLCBN",
+    "同善堂中學": "TST",
+    "巴波沙中葡小學": "EPLCTB",
+    "澳門中德學校": "ECT",
+    "灣景中葡小學": "EPLCPV",
+    "蓮峰普濟學校": "LFPC",
 }
+# 第 28 至 30 屆原檔只有中文校名：沒有葡文校名的學校亦要列入校名表
+for ed in data["editions"]:
+    for c in ed["categories"].values():
+        for r in c["individual"] + ([c["team_champion"]] if c["team_champion"] else []):
+            schools.setdefault(r["school_zh"], {"pt": "", "abbr": ""})
 for zh, a in EXTRA_ABBR.items():
     if zh in schools and not schools[zh]["abbr"]:
         schools[zh]["abbr"] = a
@@ -65,6 +77,9 @@ def norm_pt(s):
 _lk = pathlib.Path(__file__).with_name("links.json")
 LINKS = json.loads(_lk.read_text(encoding="utf-8")) if _lk.exists() else {}
 linked = []
+
+legacy_years = {ed["year"] for ed in data["editions"] if ed.get("legacy")}
+position = {id(r): i for ed in data["editions"] for c in ed["categories"].values() for i, r in enumerate(c["individual"], 1)}
 
 groups = defaultdict(list)
 order = {ed["year"]: i for i, ed in enumerate(data["editions"])}
@@ -161,9 +176,11 @@ for key, recs in groups.items():
             for y, code, r in ch:
                 review.append((key, (y, code, r), f"同名拆成 {len(chains)} 人"))
     for ch in chains:
-        # 固定編號：以此人第一次出賽的「屆數＋組別＋名次」組成，重建資料時不會改變
-        y0, c0, r0 = ch[0]
-        pid = f"p{edition_of[y0]}{c0}{r0['rank']:03d}"
+        # 固定編號：以此人第一次出賽的「屆數＋組別＋名次」組成，重建資料時不會改變。
+        # 第 28 至 37 屆（legacy）於 2026-11-30 才加入：有第 38 屆起紀錄者沿用原有編號（以第 38 屆起第一次出賽計），
+        # 只有舊屆紀錄者才以舊屆第一次出賽計。舊屆偶有同名次並列，名次改用該組排列位置，避免撞號
+        y0, c0, r0 = next((x for x in ch if x[0] not in legacy_years), ch[0])
+        pid = f"p{edition_of[y0]}{c0}{position[id(r0)]:03d}"
         pid_seq += 1
         for _, _, r in ch:
             r["pid"] = pid

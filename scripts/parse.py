@@ -32,8 +32,8 @@ def to_seconds(v):
     a, b = int(m.group(2)), float(m.group(3))
     # 「0:21:02」或「00:21:35」為 時:分:秒；「20:17」為 分:秒
     if m.group(1) is not None:
-        return round(h * 3600 + a * 60 + b, 2)
-    return round(a * 60 + b, 2)
+        return round(h * 3600 + a * 60 + b, 3)   # 文字成績保留原檔小數（舊屆至千分之一秒）
+    return round(a * 60 + b, 3)
 
 
 def fmt_time(sec):
@@ -53,11 +53,15 @@ def parse_time_cell(cell):
         raw = to_seconds(cell)
         if raw is None:
             return None, None
+        if raw >= 3600:   # 2015/16 原檔把「分:秒」存成「時:分」（21:36 存為 0.9 日）；越野跑成績不會超過 1 小時
+            raw = round(raw / 60, 2)
         shown = math.floor(raw + 0.5)
         return float(shown), (raw if abs(raw - shown) > 1e-6 else None)
     times = re.findall(r"\(?\d+(?::\d+){1,2}(?:\.\d+)?\)?", str(cell or ""))
     sec = to_seconds(times[0]) if times else None
     precise = to_seconds(times[1]) if len(times) > 1 else None
+    if sec is not None and precise is None and abs(sec - round(sec)) > 1e-6:   # 2014/15 原檔以文字記千分之一秒：進位至整秒，小數另存
+        precise, sec = sec, float(math.ceil(sec - 1e-6))
     return sec, precise
 
 
@@ -160,10 +164,13 @@ def parse_html_sheet(team_path, ind_path):
         m = CAT_RE.search(" ".join(cells[:1]))
         if m and not re.fullmatch(r"\d+", cells[0]):
             cur = cat_code(m); continue
-        if cur and cells and re.fullmatch(r"\d+", cells[0]) and len(cells) >= 6:
-            sec, precise = legacy_time(cells[5])
-            rec = {"rank": int(cells[0]), "name_zh": clean(cells[1]), "name_pt": clean(cells[2]),
-                   "school_zh": clean(cells[3]), "school_pt": clean(cells[4]), "seconds": sec, "time": fmt_time(sec)}
+        if cur and cells and re.fullmatch(r"\d+", cells[0]) and len(cells) >= 5:
+            # 有中文名：名次、中文名、拼音、校名、葡文校名、成績；外籍生無中文名時少一格
+            names = cells[1:-3]
+            name_zh, name_pt = split_zh_latin("\n".join(names))
+            sec, precise = legacy_time(cells[-1])
+            rec = {"rank": int(cells[0]), "name_zh": clean(name_zh), "name_pt": clean(name_pt),
+                   "school_zh": clean(cells[-3]), "school_pt": clean(cells[-2]), "seconds": sec, "time": fmt_time(sec)}
             if precise:
                 rec["precise"] = precise
             cats.setdefault(cur, {}).setdefault("individual", []).append(rec)
@@ -265,6 +272,17 @@ def parse_pdf_team(path, cats):
         cats.setdefault(cat_code(m), {})["team_champion"] = champ
 
 
+LEGACY_SCHOOL = {
+    "中葡職業技術中學": "中葡職業技術學校",
+    "敎業中學": "教業中學",
+    "聖若瑟教區中學 (第五校)": "聖若瑟教區中學第五校",
+    "聖若瑟教區中學 第五校": "聖若瑟教區中學第五校",
+    "聖若瑟教區中學(第五校)": "聖若瑟教區中學第五校",
+    "鏡平中學": "鏡平學校",
+    "青州小學": "青洲小學",
+}
+
+
 def main(raw_dir, out_path):
     raw = pathlib.Path(raw_dir)
     editions = []
@@ -290,8 +308,10 @@ def main(raw_dir, out_path):
                     "individual": ind,
                     "team_champion": c.get("team_champion"),
                 }
-        if y.get("legacy"):   # 起點、終點及路面與第 38 屆起不同，成績只供參考
-            ordered = {k: v for k, v in ordered.items()}
+        if y.get("legacy"):   # 舊屆原檔的校名異寫、錯字統一為現行寫法
+            for v in ordered.values():
+                for rec in v["individual"] + ([v["team_champion"]] if v["team_champion"] else []):
+                    rec["school_zh"] = LEGACY_SCHOOL.get(rec["school_zh"], rec["school_zh"])
         editions.append({
             "year": y["year"], "edition": y["edition"], **({"legacy": True} if y.get("legacy") else {}),
             "scope": "top10" if all(len(v["individual"]) <= 10 for v in ordered.values()) else "full",

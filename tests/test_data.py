@@ -30,13 +30,15 @@ def rec(edition, cat, rank):
 
 
 # ---------- 結構 ----------
-def test_eleven_editions_38_to_48():
-    assert sorted(EDS) == list(range(38, 49))
-    years = [EDS[n]["year"] for n in range(38, 49)]
-    assert years[0] == "2016/17" and years[-1] == "2026/27"
+def test_editions_28_to_48():
+    assert sorted(EDS) == list(range(28, 49))
+    years = [EDS[n]["year"] for n in range(28, 49)]
+    assert years[0] == "2006/07" and years[10] == "2016/17" and years[-1] == "2026/27"
+    # 第 28 至 37 屆起點、終點及路面與現時不同：標記 legacy，介面註明成績只供參考
+    assert [n for n in EDS if EDS[n].get("legacy")] == list(range(28, 38))
 
 
-@pytest.mark.parametrize("ed", range(38, 49))
+@pytest.mark.parametrize("ed", range(28, 49))
 def test_every_category_present_and_nonempty(ed):
     cats = EDS[ed]["categories"]
     assert list(cats) == CATS
@@ -46,6 +48,9 @@ def test_every_category_present_and_nonempty(ed):
 
 
 def test_scope_flags():
+    for n in range(28, 38):   # 舊網站每組只公布前十名（第 29 屆女B 只有 5 人）
+        assert EDS[n]["scope"] == "top10"
+        assert all(len(c["individual"]) <= 10 for c in EDS[n]["categories"].values())
     for n in range(38, 44):
         assert EDS[n]["scope"] == "top10"
         assert all(len(c["individual"]) == 10 for c in EDS[n]["categories"].values())
@@ -55,11 +60,15 @@ def test_scope_flags():
 
 
 # ---------- 完整性 ----------
-@pytest.mark.parametrize("ed", range(38, 49))
+@pytest.mark.parametrize("ed", range(28, 49))
 def test_ranks_times_fields(ed):
     for c, cat in EDS[ed]["categories"].items():
         ind = cat["individual"]
-        assert [r["rank"] for r in ind] == list(range(1, len(ind) + 1)), f"{ed} {c} 名次不連續"
+        # 並列（同名次、同成績）只出現在第 30 屆原檔；其餘名次必須連續
+        expected = [r["rank"] if i and r["rank"] == ind[i - 1]["rank"] and r["seconds"] == ind[i - 1]["seconds"] else i + 1 for i, r in enumerate(ind)]
+        assert [r["rank"] for r in ind] == expected, f"{ed} {c} 名次不連續"
+        if ed != 30:
+            assert [r["rank"] for r in ind] == list(range(1, len(ind) + 1)), f"{ed} {c} 名次不連續"
         secs = [disp(r["seconds"]) for r in ind]
         assert secs == sorted(secs), f"{ed} {c} 顯示成績倒置"
         for r in ind:
@@ -108,6 +117,14 @@ KNOWN = [
     (45, "MA", 1, "葉穎陶", "20:27", "粵華中學"),
     (46, "MA", 1, "黃嘉銘", "20:42", "濠江中學"),
     (40, "ME", 3, "李曉熹", "3:02", "鏡平學校"),
+    # 第 28 至 37 屆（舊網站，原檔精確至千分之一秒，進位至整秒）
+    (28, "MA", 1, "陳振傑", "21:29", "濠江中學"),        # 21:28.665
+    (28, "FE", 2, "陳鍠堃", "3:26", "青洲小學"),          # 原檔以 &#22531; 表示「堃」；原檔校名「青洲小學」
+    (31, "MA", 1, "黃明發", "21:13", "聖保祿學校"),      # 0'21"12.305
+    (35, "MA", 1, "葉志恒", "21:40", "鏡平學校"),        # 香港增補字符集
+    (36, "MA", 1, "謝家進", "21:44", "培華中學"),        # 文字「21:43.329」
+    (37, "MA", 1, "葉灝天", "21:36", "粵華中學"),        # 原檔把分:秒存成時:分
+    (37, "ME", 1, "陳旭營", "2:56", "福建學校"),             # 原檔 0.1222 日＝「2:56」
 ]
 
 
@@ -216,19 +233,74 @@ def test_every_xls_row_matches(ed):
     assert ours == rows
 
 
+@pytest.mark.skipif(not RAW, reason="未設 XC_RAW，略過原檔全量核對")
+@pytest.mark.parametrize("ed", range(28, 36))
+def test_every_legacy_html_record_in_source(ed):
+    """第 28 至 35 屆（舊網站網頁）：每筆的名次、姓名、學校及原檔成績字串，在原始網頁同一行（第 28 至 30 屆）或同一表格列出現。"""
+    import html as _html, sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from parse import LEGACY_SCHOOL   # 原檔校名異寫（例「青州小學」）統一後的對照
+    year = EDS[ed]["year"].replace("/", "-")
+    files = sorted(pathlib.Path(RAW).glob(f"{year}_*.htm"))
+    text = _html.unescape("".join(f.read_bytes().decode("big5hkscs") for f in files))
+    flat = re.sub(r"\s+", "", re.sub(r"<[^>]+>", "", text)).replace(" ", "")
+    miss = []
+    for c, cat in EDS[ed]["categories"].items():
+        for r in cat["individual"]:
+            nm = re.sub(r"\s+", "", r["name_zh"] or r["name_pt"])
+            sc = re.sub(r"\s+", "", r["school_zh"])
+            t = r.get("precise", r["seconds"])
+            m, s = divmod(round(t, 3), 60)
+            frac = f"{s:06.3f}".rstrip("0") if t != int(t) else f"{int(s):02d}"
+            times = (f"{int(m):02d}:{frac}", f"{int(m):02d}\"{frac}")
+            # 姓名之後同一列（200 字內）須有原檔校名及成績；第 28 至 30 屆另核對「第 N 名」
+            ok = False
+            for hit in re.finditer(re.escape(nm), flat):
+                win = flat[hit.end():hit.end() + 200]
+                nxt = re.search(r"第[一二三四五六七八九十]名|^\d{1,2}(?=[㐀-鿿A-Z])", win[1:])
+                row = win[:nxt.start() + 1] if nxt else win
+                if any(x in row for x in times) and (sc in row or any(re.sub(r"\s+", "", k) in row for k, v in LEGACY_SCHOOL.items() if v == r["school_zh"])):
+                    ok = True; break
+            if not ok:
+                miss.append((c, r["rank"], nm, t))
+    assert not miss, miss[:10]
+
+
+@pytest.mark.skipif(not RAW, reason="未設 XC_RAW，略過原檔全量核對")
+@pytest.mark.parametrize("ed", [36, 37])
+def test_legacy_xls_rows_match(ed):
+    """第 36、37 屆 xls：名次、姓名、學校與原檔一致。"""
+    import xlrd
+    year = EDS[ed]["year"].replace("/", "-")
+    sh = xlrd.open_workbook(str(pathlib.Path(RAW) / f"{year}_all.xls")).sheet_by_index(1)
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from parse import LEGACY_SCHOOL
+    rows = [(int(sh.cell_value(i, 0)), re.sub(r"\s+", " ", str(sh.cell_value(i, 1))).strip() or re.sub(r"\s+", " ", str(sh.cell_value(i, 2))).strip(),
+             LEGACY_SCHOOL.get(re.sub(r"\s+", " ", str(sh.cell_value(i, 3))).strip(), re.sub(r"\s+", " ", str(sh.cell_value(i, 3))).strip()))
+            for i in range(sh.nrows) if isinstance(sh.cell_value(i, 0), float)]
+    ours = [(r["rank"], r["name_zh"] or r["name_pt"], r["school_zh"]) for c in EDS[ed]["categories"].values() for r in c["individual"]]
+    assert ours == rows
+
+
 # ---------- 編號穩定性、第 48 屆預覽資料 ----------
 PV = json.loads((ROOT / "docs/data/preview48.json").read_text(encoding="utf-8"))
 RACE = json.loads((ROOT / "docs/data/race48.json").read_text(encoding="utf-8"))
 
 
 def test_pid_is_first_appearance():
-    """編號＝第一次出賽的屆數＋組別＋名次，重建資料不會改變（防止快取新舊檔混用時顯示錯人）。"""
-    first = {}
+    """編號＝第一次出賽的屆數＋組別＋該組排列位置，重建資料不會改變（防止快取新舊檔混用時顯示錯人）。
+    第 28 至 37 屆後來才加入：有第 38 屆起紀錄者，編號以第 38 屆起第一次出賽計（沿用原有編號）。"""
+    ov = json.loads((ROOT / "scripts/overrides.json").read_text(encoding="utf-8"))
+    merged = {p for g in ov.get("same_person", {}).get("groups", []) for p in g}
+    first, first_new = {}, {}
     for e in sorted(DATA["editions"], key=lambda e: e["edition"]):
         for c, cat in e["categories"].items():
-            for r in cat["individual"]:
-                first.setdefault(r["pid"], f"p{e['edition']}{c}{r['rank']:03d}")
-    assert all(pid == f for pid, f in first.items())
+            for i, r in enumerate(cat["individual"], 1):
+                first.setdefault(r["pid"], f"p{e['edition']}{c}{i:03d}")
+                if not e.get("legacy"):
+                    first_new.setdefault(r["pid"], f"p{e['edition']}{c}{i:03d}")
+    assert all(pid == first_new.get(pid, f) for pid, f in first.items() if pid not in merged)
     assert rec(47, "MB", 2)["pid"] == "p47MB002" and rec(47, "MB", 2)["school_zh"] == "濠江中學"  # 使用者回報個案
 
 
