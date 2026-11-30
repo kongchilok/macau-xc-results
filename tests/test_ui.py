@@ -1838,3 +1838,17 @@ def test_official_results_page(page):
     champ = next(t for t in off["teams"] if t["cat"] == "MD")
     assert scored[0][2] == champ["abbr"] and scored[0][0] == champ["score"]
     expect(page.locator(".board .row").first).to_contain_text(str(champ["score"]))
+
+
+def test_official_corrections_and_current_status(page):
+    """成績公佈名單的人手核實配對：賽前預覽未配對者亦列為今屆參賽；更正後的姓名顯示於成績公佈頁。"""
+    off = json.loads((ROOT / "docs/data/official48.json").read_text(encoding="utf-8"))
+    for pid in ("p47FA011", "p42FE010"):
+        assert any(r["id"] == pid for rows in off["categories"].values() for r in rows)
+        go(page, f"#/p/{pid}")
+        expect(page.locator(".st-line .st")).to_have_text("在讀・今屆參賽")
+    go(page, "#/live?c=FB")
+    expect(page.locator(".board")).to_contain_text("白淨絪")
+    expect(page.locator(".board")).to_contain_text("李籽瑩")
+    go(page, "#/live?c=MD")
+    expect(page.locator(".board .row").nth(82)).to_contain_text("7:05")
