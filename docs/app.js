@@ -15,7 +15,7 @@
       individual: "個人賽", team: "團體賽", top10: "該屆官方只公布每組前十名。", runners: (n) => `${n} 人完成賽事`,
       teamChamps: "各組團體冠軍", noTeam: "參賽隊伍不足，未設團體獎", medalAll: "團體冠軍總數（近十年）",
       secShort: "中學", priShort: "小學", total: "合計",
-      noResult: "沒有符合的運動員或學校", races: "參賽次數", best: "最佳名次", wins: "冠軍次數", teamWins: "團體冠軍", hnWin: (n) => `個人冠軍 ${n} 次`, hnPodium: (n) => `頭三名 ${n} 次`, hnTop10: (n) => `頭十名 ${n} 次`, hnTeam: (n) => `團體冠軍 ${n} 次`, hnPop: (k) => `人氣第 ${k} 名`, hnTitle: "榮譽", hwGold: "冠軍", hwSilver: "亞軍", hwBronze: "季軍", hwTop10: "頭十名", hwTeam: "團體冠軍", hwPop: "人氣", tlTeam: "團體冠軍", athTeam: "曾獲團體冠軍", athTeamN: (n) => `團體冠軍 ${n}`, teamNote: "團體冠軍：該屆該組代表的學校奪得團體冠軍即計一次。第 38 至 43 屆每組只公布頭十名，只計名單內的運動員。",
+      noResult: "沒有符合的運動員或學校", races: "參賽次數", best: "最佳名次", wins: "冠軍次數", teamWins: "團體冠軍", hnWin: (n) => `個人冠軍 ${n} 次`, hnPodium: (n) => `頭三名 ${n} 次`, hnTop10: (n) => `頭十名 ${n} 次`, hnTeam: (n) => `團體冠軍 ${n} 次`, hnPop: (k) => `人氣第 ${k} 名`, hnTitle: "榮譽", tlTeam: "團體冠軍", athTeam: "曾獲團體冠軍", athTeamN: (n) => `團體冠軍 ${n}`, teamNote: "團體冠軍：該屆該組代表的學校奪得團體冠軍即計一次。第 38 至 43 屆每組只公布頭十名，只計名單內的運動員。",
       history: "歷屆成績", rankTrend: "名次變化", schoolLbl: "學校", wipTitle: "紀錄與趨勢", wipText: "本頁尚在開發：待補齊各屆章程所列的比賽距離後，將提供各組歷屆紀錄及冠軍成績趨勢。",
       season: "學年", lowerFaster: "縱軸已倒置：位置愈高代表成績愈快；成績未按距離調整", tableView: "以表格顯示",
       distBanner: (k, d, r) => `${d ? `第 48 屆本組距離：秩序冊為 ${d.toLocaleString()} 米，章程${r ? "為 " + r.toLocaleString() + " 米" : "未有列明"}${r && r !== d ? "（兩者不一致，以秩序冊為準）" : ""}。` : ""}${k ? `已知 ${k} 屆的比賽距離，其餘從缺。` : "過往各屆距離未有資料，"}以下紀錄及趨勢未按距離調整。`,
@@ -148,7 +148,7 @@
       individual: "Individual", team: "Teams", top10: "Only the top 10 per category were published this year.", runners: (n) => `${n} finishers`,
       teamChamps: "Team champions", noTeam: "Not awarded (too few teams)", medalAll: "Team titles (last 10 years)",
       secShort: "Sec", priShort: "Pri", total: "Total",
-      noResult: "No matching student or school", races: "Races", best: "Best place", wins: "Wins", teamWins: "Team titles", hnWin: (n) => `Winner ×${n}`, hnPodium: (n) => `Podium ×${n}`, hnTop10: (n) => `Top 10 ×${n}`, hnTeam: (n) => `Team title ×${n}`, hnPop: (k) => `Popular #${k}`, hnTitle: "Honours", hwGold: "WINNER", hwSilver: "RUNNER-UP", hwBronze: "PODIUM", hwTop10: "TOP 10", hwTeam: "TEAM TITLE", hwPop: "POPULAR", tlTeam: "Team title", athTeam: "Team champions", athTeamN: (n) => `Team title ×${n}`, teamNote: "Team titles: one for each race where the runner's school won the team title. Editions 38 to 43 published only the top 10 per category, so only those runners are counted.",
+      noResult: "No matching student or school", races: "Races", best: "Best place", wins: "Wins", teamWins: "Team titles", hnWin: (n) => `Winner ×${n}`, hnPodium: (n) => `Podium ×${n}`, hnTop10: (n) => `Top 10 ×${n}`, hnTeam: (n) => `Team title ×${n}`, hnPop: (k) => `Popular #${k}`, hnTitle: "Honours", tlTeam: "Team title", athTeam: "Team champions", athTeamN: (n) => `Team title ×${n}`, teamNote: "Team titles: one for each race where the runner's school won the team title. Editions 38 to 43 published only the top 10 per category, so only those runners are counted.",
       history: "Results by year", rankTrend: "Placing trend", schoolLbl: "School", wipTitle: "Records & trends", wipText: "Coming soon: category records and winning-time trends will be added once course distances for each year are confirmed.",
       season: "Season", lowerFaster: "Axis inverted: higher is faster; not distance-adjusted", tableView: "Table view",
       distBanner: (k, d, r) => `${d ? `Edition 48 distance for this category: ${d.toLocaleString()} m in the race schedule, ${r ? r.toLocaleString() + " m" : "not listed"} in the rules${r && r !== d ? " (they differ; the race schedule applies)" : ""}. ` : ""}${k ? `Known for ${k} past editions. ` : "Past distances are not available, so "}records and trends are not distance-adjusted.`,
@@ -644,7 +644,7 @@
   }
   function lvCorner(v) {
     const L = lvOf(v);
-    return `<span class="lv-corner lv-${L.tier}" id="lvCorner" title="Lv.${L.lv} ${t("tier_" + L.tier)}"><small>LV</small><b>${L.lv}</b></span>`;
+    return `<span class="lv-tag lv-${L.tier}" id="lvCorner" role="img" aria-label="Lv.${L.lv} ${t("tier_" + L.tier)}"><b><small>LV</small>${L.lv}</b><span>${t("tier_" + L.tier)}</span></span>`;
   }
   function levelUpFx(lv, tier) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -808,9 +808,7 @@
       <span class="mr-go">${t("meGo")} ›</span></a>`;
   }
 
-  /* ---------- 榮譽突顯：個人冠軍、頭三名、頭十名、團體冠軍、人氣頭十 ----------
-     版本：網址加 ?hs=strong 看強烈版（測試用），預設中度版 */
-  const HONOR_STYLE = /[?&]hs=strong\b/.test(location.search) ? "strong" : "mid";
+  /* ---------- 榮譽突顯：個人冠軍、頭三名、頭十名、團體冠軍、人氣頭十 ---------- */
   function honorsOf(p) {
     const n = (f) => p.recs.filter(f).length;
     const h = { win: n((r) => r.rank === 1), podium: n((r) => r.rank <= 3), top10: n((r) => r.rank <= 10), team: n((r) => r.team), pop: 0 };
@@ -836,7 +834,7 @@
       const p = PEOPLE.get(pid), H = honorsOf(p); H.pop = k;
       box.innerHTML = honorChips(H);
       hero.classList.add("honor-pop");
-      if (!H.tier) { hero.classList.add("honor", `hs-${HONOR_STYLE}`); hero.insertAdjacentHTML("afterbegin", `<span class="honor-mark" aria-hidden="true">${t("hwPop")}</span>`); }
+      if (!H.tier) hero.classList.add("honor");
     } catch (e) { /* 人氣讀不到時不顯示 */ }
   }
 
@@ -874,15 +872,15 @@
     }
 
     view.innerHTML = `
-      <section class="hero${H.tier ? ` honor honor-${H.tier} hs-${HONOR_STYLE}` : ""}" id="pHero">${H.tier ? `<span class="honor-mark" aria-hidden="true">${t("hw" + H.tier[0].toUpperCase() + H.tier.slice(1))}</span>` : ""}
-        <h1>${esc(lang === "zh" ? (p.name_zh || p.name_pt) : (p.name_pt || p.name_zh))}</h1>
+      <section class="hero${H.tier ? ` honor honor-${H.tier}` : ""}" id="pHero">
+        <h1><span class="h-name">${esc(lang === "zh" ? (p.name_zh || p.name_pt) : (p.name_pt || p.name_zh))}</span>${lvCorner(0)}</h1>
         <div class="pt">${esc(lang === "zh" ? p.name_pt : p.name_zh)}</div>
         <div class="schools">${schools}</div>
         <div class="st-line">${statusChip(p, true)}</div>
         <div class="honors" id="pHonors" aria-label="${t("hnTitle")}">${honorChips(H)}</div>
         ${meRaceBtn(pid)}
         ${popCard(0)}
-        <div class="crest-chain${crestSchools.length > 1 ? " multi" : ""}">${crestChain}${lvCorner(0)}</div>
+        <div class="crest-chain${crestSchools.length > 1 ? " multi" : ""}">${crestChain}</div>
         <div class="stats${H.team ? " stats4" : ""}">
           <div class="stat"><b>${p.recs.length}</b><span>${t("races")}</span></div>
           <div class="stat"><b style="color:${best <= 3 ? `var(--${["gold", "silver", "bronze"][best - 1]})` : "inherit"}">${best}</b><span>${t("best")}</span></div>
