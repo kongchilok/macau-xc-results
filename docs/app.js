@@ -15,7 +15,7 @@
       individual: "個人賽", team: "團體賽", top10: "該屆官方只公布每組前十名。", runners: (n) => `${n} 人完成賽事`,
       teamChamps: "各組團體冠軍", noTeam: "參賽隊伍不足，未設團體獎", medalAll: "團體冠軍總數（第 28 屆起）",
       secShort: "中學", priShort: "小學", total: "合計",
-      noResult: "沒有符合的運動員或學校", races: "參賽次數", best: "最佳名次", wins: "冠軍次數",
+      noResult: "沒有符合的運動員或學校", races: "參賽次數", best: "最佳名次", wins: "冠軍次數", teamWins: "團體冠軍", hnWin: (n) => `個人冠軍 ${n} 次`, hnPodium: (n) => `頭三名 ${n} 次`, hnTop10: (n) => `頭十名 ${n} 次`, hnTeam: (n) => `團體冠軍 ${n} 次`, hnPop: (k) => `人氣第 ${k} 名`, hnTitle: "榮譽", tlTeam: "團體冠軍", athTeam: "曾獲團體冠軍", athTeamN: (n) => `團體冠軍 ${n}`, teamNote: "團體冠軍：該屆該組代表的學校奪得團體冠軍即計一次。第 28 至 43 屆每組只公布頭十名，只計名單內的運動員。",
       history: "歷屆成績", rankTrend: "名次變化", schoolLbl: "學校", wipTitle: "紀錄與趨勢", wipText: "本頁尚在開發：待補齊各屆章程所列的比賽距離後，將提供各組歷屆紀錄及冠軍成績趨勢。",
       season: "學年", lowerFaster: "縱軸已倒置：位置愈高代表成績愈快；成績未按距離調整", tableView: "以表格顯示",
       distBanner: (k, d, r) => `${d ? `第 48 屆本組距離：秩序冊為 ${d.toLocaleString()} 米，章程${r ? "為 " + r.toLocaleString() + " 米" : "未有列明"}${r && r !== d ? "（兩者不一致，以秩序冊為準）" : ""}。` : ""}${k ? `已知 ${k} 屆的比賽距離，其餘從缺。` : "過往各屆距離未有資料，"}以下紀錄及趨勢未按距離調整。`,
@@ -149,7 +149,7 @@
       individual: "Individual", team: "Teams", top10: "Only the top 10 per category were published this year.", runners: (n) => `${n} finishers`,
       teamChamps: "Team champions", noTeam: "Not awarded (too few teams)", medalAll: "Team titles (since edition 28)",
       secShort: "Sec", priShort: "Pri", total: "Total",
-      noResult: "No matching student or school", races: "Races", best: "Best place", wins: "Wins",
+      noResult: "No matching student or school", races: "Races", best: "Best place", wins: "Wins", teamWins: "Team titles", hnWin: (n) => `Winner ×${n}`, hnPodium: (n) => `Podium ×${n}`, hnTop10: (n) => `Top 10 ×${n}`, hnTeam: (n) => `Team title ×${n}`, hnPop: (k) => `Popular #${k}`, hnTitle: "Honours", tlTeam: "Team title", athTeam: "Team champions", athTeamN: (n) => `Team title ×${n}`, teamNote: "Team titles: one for each race where the runner's school won the team title. Editions 28 to 43 published only the top 10 per category, so only those runners are counted.",
       history: "Results by year", rankTrend: "Placing trend", schoolLbl: "School", wipTitle: "Records & trends", wipText: "Coming soon: category records and winning-time trends will be added once course distances for each year are confirmed.",
       season: "Season", lowerFaster: "Axis inverted: higher is faster; not distance-adjusted", tableView: "Table view",
       distBanner: (k, d, r) => `${d ? `Edition 48 distance for this category: ${d.toLocaleString()} m in the race schedule, ${r ? r.toLocaleString() + " m" : "not listed"} in the rules${r && r !== d ? " (they differ; the race schedule applies)" : ""}. ` : ""}${k ? `Known for ${k} past editions. ` : "Past distances are not available, so "}records and trends are not distance-adjusted.`,
@@ -399,7 +399,8 @@
         for (const r of ed.categories[c].individual) {
           let p = PEOPLE.get(r.pid);
           if (!p) { p = { pid: r.pid, name_zh: r.name_zh, name_pt: r.name_pt, hidden: !!r.hidden, recs: [], schools: new Set(), gender: c[0] }; PEOPLE.set(r.pid, p); }
-          p.recs.push({ ...r, year: ed.year, edition: ed.edition, cat: c, scope: ed.scope, legacy: !!ed.legacy });
+          const tc = ed.categories[c].team_champion;
+          p.recs.push({ ...r, year: ed.year, edition: ed.edition, cat: c, scope: ed.scope, legacy: !!ed.legacy, team: !!tc && ((DB.schools[tc.school_zh] || {}).abbr || tc.school_zh) === ((DB.schools[r.school_zh] || {}).abbr || r.school_zh) });
           p.schools.add(r.school_zh);
           if (!p.name_zh && r.name_zh) p.name_zh = r.name_zh;
         }
@@ -648,7 +649,7 @@
   }
   function lvCorner(v) {
     const L = lvOf(v);
-    return `<span class="lv-corner lv-${L.tier}" id="lvCorner" title="Lv.${L.lv} ${t("tier_" + L.tier)}"><small>LV</small><b>${L.lv}</b></span>`;
+    return `<span class="lv-tag lv-${L.tier}" id="lvCorner" role="img" aria-label="Lv.${L.lv} ${t("tier_" + L.tier)}"><b><small>LV</small>${L.lv}</b><span>${t("tier_" + L.tier)}</span></span>`;
   }
   function levelUpFx(lv, tier) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -816,12 +817,43 @@
       <span class="mr-go">${t("meGo")} ›</span></a>`;
   }
 
+  /* ---------- 榮譽突顯：個人冠軍、頭三名、頭十名、團體冠軍、人氣頭十 ---------- */
+  function honorsOf(p) {
+    const n = (f) => p.recs.filter(f).length;
+    const h = { win: n((r) => r.rank === 1), podium: n((r) => r.rank <= 3), top10: n((r) => r.rank <= 10), team: n((r) => r.team), pop: 0 };
+    const best = Math.min(...p.recs.map((r) => r.rank));
+    h.tier = h.win ? "gold" : best === 2 ? "silver" : best === 3 ? "bronze" : best <= 10 ? "top10" : h.team ? "team" : "";
+    return h;
+  }
+  function honorChips(h) {
+    const c = [];
+    if (h.win) c.push(`<span class="hn hn-gold"><i aria-hidden="true">1</i>${t("hnWin", h.win)}</span>`);
+    if (h.podium > h.win) c.push(`<span class="hn hn-podium"><i aria-hidden="true">3</i>${t("hnPodium", h.podium)}</span>`);
+    if (h.top10 > h.podium) c.push(`<span class="hn hn-top10"><i aria-hidden="true">10</i>${t("hnTop10", h.top10)}</span>`);
+    if (h.team) c.push(`<span class="hn hn-team"><i aria-hidden="true">${ICON.crown}</i>${t("hnTeam", h.team)}</span>`);
+    if (h.pop) c.push(`<span class="hn hn-pop"><i aria-hidden="true">${ICON.fire}</i>${t("hnPop", h.pop)}</span>`);
+    return c.join("");
+  }
+  let popTop = { at: 0, rows: [] };
+  async function markPopular(pid) {
+    try {
+      if (Date.now() - popTop.at > 60000) popTop = { at: Date.now(), rows: (await Views.top(20)).filter((r) => PEOPLE.has(r.pid) && !PEOPLE.get(r.pid).hidden && r.views > 0).slice(0, 10) };
+      const k = popTop.rows.findIndex((r) => r.pid === pid) + 1;
+      const box = $("#pHonors"), hero = $("#pHero"); if (!k || !box || !hero) return;
+      const p = PEOPLE.get(pid), H = honorsOf(p); H.pop = k;
+      box.innerHTML = honorChips(H);
+      hero.classList.add("honor-pop");
+      if (!H.tier) hero.classList.add("honor");
+    } catch (e) { /* 人氣讀不到時不顯示 */ }
+  }
+
   function renderPerson(pid) {
     const p = PEOPLE.get(pid);
     if (!p) return renderNotFound();
     if (p.hidden) { view.innerHTML = `<div class="wip"><h2>${t("hiddenName")}</h2><p>${t("hiddenText")}</p><a class="btn" href="#/">${t("back")}</a></div>`; return; }
     const wins = p.recs.filter((r) => r.rank === 1).length;
     const best = Math.min(...p.recs.map((r) => r.rank));
+    const H = honorsOf(p);
     const chain = [...p.schools];
     // 校名可點擊進入學校資料頁；同校改名只顯示一次
     const schools = chain.filter((zh, i) => i === 0 || abbrOf(zh) !== abbrOf(chain[i - 1])).map((zh) => `<a href="${schoolHref(zh)}">${esc(school(zh))}</a>`).join(" → ");
@@ -849,31 +881,34 @@
     }
 
     view.innerHTML = `
-      <section class="hero">
-        <h1>${esc(lang === "zh" ? (p.name_zh || p.name_pt) : (p.name_pt || p.name_zh))}</h1>
+      <section class="hero${H.tier ? ` honor honor-${H.tier}` : ""}" id="pHero">
+        <h1><span class="h-name">${esc(lang === "zh" ? (p.name_zh || p.name_pt) : (p.name_pt || p.name_zh))}</span>${lvCorner(0)}</h1>
         <div class="pt">${esc(lang === "zh" ? p.name_pt : p.name_zh)}</div>
         <div class="schools">${schools}</div>
         <div class="st-line">${statusChip(p, true)}</div>
+        <div class="honors" id="pHonors" aria-label="${t("hnTitle")}">${honorChips(H)}</div>
         ${meRaceBtn(pid)}
         ${popCard(0)}
-        <div class="crest-chain${crestSchools.length > 1 ? " multi" : ""}">${crestChain}${lvCorner(0)}</div>
-        <div class="stats">
+        <div class="crest-chain${crestSchools.length > 1 ? " multi" : ""}">${crestChain}</div>
+        <div class="stats${H.team ? " stats4" : ""}">
           <div class="stat"><b>${p.recs.length}</b><span>${t("races")}</span></div>
           <div class="stat"><b style="color:${best <= 3 ? `var(--${["gold", "silver", "bronze"][best - 1]})` : "inherit"}">${best}</b><span>${t("best")}</span></div>
           <div class="stat"><b style="color:var(--gold)">${wins}</b><span>${t("wins")}</span></div>
+          ${H.team ? `<div class="stat stat-team"><b>${H.team}</b><span>${t("teamWins")}</span></div>` : ""}
         </div>
         <button type="button" class="card-btn" id="cardBtn">${ICON.card}${t("cardBtn")}</button>
       </section>
       ${spark}
-      <p class="muted-note">${t("stHow")}</p>
+      <p class="muted-note">${t("stHow")}${H.team ? " " + t("teamNote") : ""}</p>
       <div class="section-title"><h2>${t("history")}</h2></div>
       <div class="timeline">${recsDesc.map((r) => `
         <a class="tl" href="#/rank?e=${r.edition}&c=${r.cat}&hl=${r.pid}">
           <span class="yr">${yearShort(r.year)}<small>${t("edition", r.edition)}</small></span>
-          <span class="info"><b>${esc(catLong(r.cat))}</b><br>${schoolLine(r.school_zh)}${(() => { const w = wxFor(r.edition, r.cat); return w ? `<span class="tl-wx">${esc(t("wxShort", Math.round(w.temp_avg), w.rh_avg))}${w.rain_reports > 0 ? " · " + t("wxRainY") : ""}</span>` : ""; })()}</span>
+          <span class="info"><b>${esc(catLong(r.cat))}</b>${r.team ? ` <span class="tag tag-team">${t("tlTeam")}</span>` : ""}<br>${schoolLine(r.school_zh)}${(() => { const w = wxFor(r.edition, r.cat); return w ? `<span class="tl-wx">${esc(t("wxShort", Math.round(w.temp_avg), w.rh_avg))}${w.rain_reports > 0 ? " · " + t("wxRainY") : ""}</span>` : ""; })()}</span>
           <span class="res"><div class="pos ${pos(r.rank)}">${t("placeShort", r.rank)}</div><div class="tm">${fmt(r.seconds)}</div>${r.legacy ? `<small class="legacy-tag">${esc(t("legacyTag"))}</small>` : ""}</span>
         </a>`).join("")}</div>`;
     trackProfileView(pid);
+    markPopular(pid);
     $("#cardBtn").onclick = () => openCard(p);
   }
 
@@ -1939,7 +1974,7 @@
     if (ATH) return;
     ATH = [...PEOPLE.values()].filter((p) => !p.hidden).map((p) => {
       const last = p.recs.at(-1);
-      return { p, last, wins: p.recs.filter((r) => r.rank === 1).length, medals: p.recs.filter((r) => r.rank <= 3).length,
+      return { p, last, wins: p.recs.filter((r) => r.rank === 1).length, medals: p.recs.filter((r) => r.rank <= 3).length, team: p.recs.filter((r) => r.team).length,
         best: Math.min(...p.recs.map((r) => r.rank)), abbrs: new Set(p.recs.map((r) => abbrOf(r.school_zh))) };
     }).sort((a, b) => b.wins - a.wins || b.medals - a.medals || a.best - b.best || b.last.edition - a.last.edition || b.p.recs.length - a.p.recs.length);
     const m = new Map();
@@ -1964,6 +1999,7 @@
     if (x.wins) tags.push(`<span class="tag gold">${t("athWins", x.wins)}</span>`);
     if (x.medals > x.wins) tags.push(`<span class="tag">${t("athMedals", x.medals)}</span>`);
     if (!x.medals) tags.push(`<span class="tag">${t("athBest", x.best)}</span>`);
+    if (x.team) tags.push(`<span class="tag tag-team">${t("athTeamN", x.team)}</span>`);
     return `<a class="row r3 ath-row" href="#/p/${x.p.pid}">
       ${crest(x.last.school_zh, "sm")}
       <span style="min-width:0"><div class="nm">${personName(x.p)}</div><div class="sch">${esc(school(x.last.school_zh))} · ${catLabel(x.last.cat)} ${yearShort(x.last.year)}</div><div class="tags">${tags.join("")}${x.p.status && x.p.status.code === "active" ? statusChip(x.p) : ""}</div></span>
@@ -1974,7 +2010,7 @@
     buildDirectory();
     const tab = params.get("tab") === "schools" ? "schools" : "people";
     const g = ["M", "F"].includes(params.get("g")) ? params.get("g") : "";
-    const k = ["active", "champ", "podium"].includes(params.get("k")) ? params.get("k") : "";
+    const k = ["active", "champ", "podium", "team"].includes(params.get("k")) ? params.get("k") : "";
     const lv = "ABCDE".includes(params.get("lv") || "-") ? params.get("lv") : "";
     const sc = params.get("s") || "";
     const set = (o) => { const p = new URLSearchParams({ tab, g, k, lv, s: sc, ...o }); for (const [a, b] of [...p]) if (!b || (a === "tab" && b === "people")) p.delete(a); location.replace("#/athletes" + (p.toString() ? "?" + p : "")); };
@@ -1994,7 +2030,8 @@
       if (k === "active") list = list.filter((x) => x.p.status && x.p.status.code === "active");
       if (k === "champ") list = list.filter((x) => x.wins > 0);
       if (k === "podium") list = list.filter((x) => x.medals > 0);
-      const chips = [["", t("athAll")], ["active", t("athActive")], ["champ", t("athChamp")], ["podium", t("athPodium")]].map(([v, l]) => `<button class="chip ${k === v ? "on" : ""}" data-k="${v}">${l}</button>`).join("");
+      if (k === "team") list = list.filter((x) => x.team > 0).sort((a, b) => b.team - a.team || b.last.edition - a.last.edition);
+      const chips = [["", t("athAll")], ["active", t("athActive")], ["champ", t("athChamp")], ["podium", t("athPodium")], ["team", t("athTeam")]].map(([v, l]) => `<button class="chip ${k === v ? "on" : ""}" data-k="${v}">${l}</button>`).join("");
       const opts = SCHOOLS.map((x) => `<option value="${esc(x.abbr)}" ${sc === x.abbr ? "selected" : ""}>${esc(school(x.latest))}</option>`).join("");
       const lvBtns = ["", ..."ABCDE"].map((l) => `<button class="${lv === l ? "on" : ""}" data-lv="${l}">${l || t("athAll")}</button>`).join("");
       body = `
