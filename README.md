@@ -13,6 +13,7 @@
 | `scripts/check.py` | 內部完整性檢查（人數、名次、時間、團體冠軍重算） |
 | `scripts/preview.py` | 第 48 屆參賽名單配對往績 → `docs/data/preview48.json`（名單本身在 `private/`，不入 repo） |
 | `scripts/redactions.json` | 應要求隱藏的學生編號 |
+| `scripts/seed_pids.py` | 由 `results.json` 產生熱門人氣的學生編號名單 `supabase/002_seed_pids.sql`（只新增、不刪除；有暫錄成績時拒絕產生） |
 | `docs/data/race48.json` | 第 48 屆賽程、距離（秩序冊／章程）、各校人數 |
 | `docs/data/crests.json` | 真校徽圖片對照（代碼 → `img/crest/…`），未登記者自動生成盾形徽章 |
 | `docs/data/site.json` | 網站設定（移除申請渠道） |
@@ -67,7 +68,12 @@ python -P -X utf8 scripts/verify48.py <個人賽.pdf> <團體賽.pdf>
 2. 逐項處理差異；官方姓名寫法與暫錄不同者，同步改 `scripts/links.json` 的鍵，否則跨年配對會改用自動規則
 3. `sources.json` 加第 48 屆，照「更新資料」重建（官方資料自動取代暫錄）
 4. `weather.py` 加比賽日期 2026-11-29 並重跑
-5. 重新產生 `supabase/002_seed_pids.sql` 並執行（否則新人的瀏覽次數不計）
+5. 重新產生學生編號名單，在熱門人氣的資料庫（`site.json` 的 `views`）執行 `supabase/002_seed_pids.sql`，**推送網站前完成**（否則只有舊屆紀錄者及第 48 屆新人的瀏覽次數不計）。不可刪除或清空 `xc_pids`，否則瀏覽次數一併刪去
+
+```powershell
+python -P -X utf8 scripts/seed_pids.py docs/data/results.json supabase/002_seed_pids.sql
+```
+
 6. 檢查 `index.html` 版本號、分享圖 `og.png`（仍寫「十屆」），跑全部測試後才推送
 
 ## 自動測試
