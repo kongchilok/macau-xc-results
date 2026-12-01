@@ -15,7 +15,7 @@
       individual: "個人賽", team: "團體賽", top10: "該屆官方只公布每組前十名。", runners: (n) => `${n} 人完成賽事`,
       teamChamps: "各組團體冠軍", noTeam: "參賽隊伍不足，未設團體獎", medalAll: "團體冠軍總數（近十年）",
       secShort: "中學", priShort: "小學", total: "合計",
-      noResult: "沒有符合的運動員或學校", races: "參賽次數", best: "最佳名次", wins: "冠軍次數", teamWins: "團體冠軍", hnWin: (n) => `個人冠軍 ${n} 次`, hnPodium: (n) => `頭三名 ${n} 次`, hnTop10: (n) => `頭十名 ${n} 次`, hnTeam: (n) => `團體冠軍 ${n} 次`, hnPop: (k) => `人氣第 ${k} 名`, hnTitle: "榮譽", tlTeam: "團體冠軍", athTeam: "曾獲團體冠軍", athTeamN: (n) => `團體冠軍 ${n}`, teamNote: "團體冠軍：該屆該組代表的學校奪得團體冠軍即計一次。第 38 至 43 屆每組只公布頭十名，只計名單內的運動員。",
+      noResult: "沒有符合的運動員或學校", races: "參賽次數", best: "最佳名次", wins: "冠軍次數", teamWins: "團體冠軍", hnWin: (n) => `個人冠軍 ${n} 次`, hnPodium: (n) => `頭三名 ${n} 次`, hnTop10: (n) => `頭十名 ${n} 次`, hnTeam: (n) => `團體冠軍 ${n} 次`, hnPop: (k, g) => `${g || ""}人氣第 ${k} 名`, hnTitle: "榮譽", tlTeam: "團體冠軍", athTeam: "曾獲團體冠軍", athTeamN: (n) => `團體冠軍 ${n}`, teamNote: "團體冠軍：該屆該組代表的學校奪得團體冠軍即計一次。第 38 至 43 屆每組只公布頭十名，只計名單內的運動員。",
       history: "歷屆成績", rankTrend: "名次變化", schoolLbl: "學校", wipTitle: "紀錄與趨勢", wipText: "本頁尚在開發：待補齊各屆章程所列的比賽距離後，將提供各組歷屆紀錄及冠軍成績趨勢。",
       season: "學年", lowerFaster: "縱軸已倒置：位置愈高代表成績愈快；成績未按距離調整", tableView: "以表格顯示",
       distBanner: (k, d, r) => `${d ? `第 48 屆本組距離：秩序冊為 ${d.toLocaleString()} 米，章程${r ? "為 " + r.toLocaleString() + " 米" : "未有列明"}${r && r !== d ? "（兩者不一致，以秩序冊為準）" : ""}。` : ""}${k ? `已知 ${k} 屆的比賽距離，其餘從缺。` : "過往各屆距離未有資料，"}以下紀錄及趨勢未按距離調整。`,
@@ -70,8 +70,9 @@
       pdNote2: (r, h) => `以第 46、47 屆回測：預測與實際名次的相關係數為 ${r}，前三名命中 ${h}。`,
       pdNote3: (n) => `另有 ${n} 人因往績不足或欠缺近期成績（首次參賽、往績過舊或轉換組別）而未列入推算，賽果仍可能出現意外。`,
       popTab: "人氣", popLive: "實時", popDemo: "示範模式", popViews: " 次瀏覽", popNext: (n, l) => `尚差 ${n} 次瀏覽升至 Lv.${l}`, popMax: "已達最高等級",
+      popCur: "現就讀", popGrad: "已畢業", popStatusLbl: "就讀狀態", popGenderLbl: "性別", popStatusNote: "就讀狀態按往績推算，僅供參考。",
       popDemoNote: "示範模式：目前只計算本裝置的瀏覽次數。正式啟用資料庫後，將累計全站瀏覽次數並實時更新。",
-      popRule: "每次進入運動員頁面累計 1 次瀏覽（同一裝置 60 秒內重複進入不另計算），排名每 15 秒自動更新。瀏覽次數愈多，等級愈高，依次為銅級、銀級、金級、白金級及鑽石級。",
+      popRule: "每次進入運動員頁面累計 1 次瀏覽（同一裝置 60 秒內重複進入不另計算），排名每分鐘自動更新。瀏覽次數愈多，等級愈高，依次為銅級、銀級、金級、白金級及鑽石級。",
       popEmpty: "暫未有瀏覽紀錄。進入任何運動員頁面即開始累計人氣。", popFail: "暫時未能讀取人氣數據，請稍後再試。", popUpdated: (s) => `更新於 ${s}`,
       tier_bronze: "銅級", tier_silver: "銀級", tier_gold: "金級", tier_plat: "白金級", tier_diamond: "鑽石級",
       pvTitleZh: "第四十八屆學界越野跑比賽", pvTitlePt: "48° Campeonato Escolar de Corta-Mato",
@@ -148,7 +149,7 @@
       individual: "Individual", team: "Teams", top10: "Only the top 10 per category were published this year.", runners: (n) => `${n} finishers`,
       teamChamps: "Team champions", noTeam: "Not awarded (too few teams)", medalAll: "Team titles (last 10 years)",
       secShort: "Sec", priShort: "Pri", total: "Total",
-      noResult: "No matching student or school", races: "Races", best: "Best place", wins: "Wins", teamWins: "Team titles", hnWin: (n) => `Winner ×${n}`, hnPodium: (n) => `Podium ×${n}`, hnTop10: (n) => `Top 10 ×${n}`, hnTeam: (n) => `Team title ×${n}`, hnPop: (k) => `Popular #${k}`, hnTitle: "Honours", tlTeam: "Team title", athTeam: "Team champions", athTeamN: (n) => `Team title ×${n}`, teamNote: "Team titles: one for each race where the runner's school won the team title. Editions 38 to 43 published only the top 10 per category, so only those runners are counted.",
+      noResult: "No matching student or school", races: "Races", best: "Best place", wins: "Wins", teamWins: "Team titles", hnWin: (n) => `Winner ×${n}`, hnPodium: (n) => `Podium ×${n}`, hnTop10: (n) => `Top 10 ×${n}`, hnTeam: (n) => `Team title ×${n}`, hnPop: (k, g) => `Popular #${k}${g ? ` (${g})` : ""}`, hnTitle: "Honours", tlTeam: "Team title", athTeam: "Team champions", athTeamN: (n) => `Team title ×${n}`, teamNote: "Team titles: one for each race where the runner's school won the team title. Editions 38 to 43 published only the top 10 per category, so only those runners are counted.",
       history: "Results by year", rankTrend: "Placing trend", schoolLbl: "School", wipTitle: "Records & trends", wipText: "Coming soon: category records and winning-time trends will be added once course distances for each year are confirmed.",
       season: "Season", lowerFaster: "Axis inverted: higher is faster; not distance-adjusted", tableView: "Table view",
       distBanner: (k, d, r) => `${d ? `Edition 48 distance for this category: ${d.toLocaleString()} m in the race schedule, ${r ? r.toLocaleString() + " m" : "not listed"} in the rules${r && r !== d ? " (they differ; the race schedule applies)" : ""}. ` : ""}${k ? `Known for ${k} past editions. ` : "Past distances are not available, so "}records and trends are not distance-adjusted.`,
@@ -203,8 +204,9 @@
       pdNote2: (r, h) => `Back-tested on editions 46 and 47: rank correlation ${r}, top-3 hits ${h}.`,
       pdNote3: (n) => `Watch for dark horses: ${n} runners have too little history (newcomers, old results or category changes) and are not projected. Anyone can spring a surprise.`,
       popTab: "Popular", popLive: "Live", popDemo: "Demo mode", popViews: " views", popNext: (n, l) => `${n} more views to Lv.${l}`, popMax: "Max level reached",
+      popCur: "At school", popGrad: "Graduated", popStatusLbl: "School status", popGenderLbl: "Gender", popStatusNote: "School status is estimated from past results.",
       popDemoNote: "Demo mode: only views on this device are counted. Once the database is enabled, everyone's views add up and update live.",
-      popRule: "Each visit to a runner's page adds 1 view (repeat visits from the same device within 60 seconds are not counted). Updates every 15 seconds. More views, higher level: bronze, silver, gold, platinum, diamond.",
+      popRule: "Each visit to a runner's page adds 1 view (repeat visits from the same device within 60 seconds are not counted). Updates every minute. More views, higher level: bronze, silver, gold, platinum, diamond.",
       popEmpty: "No views yet. Open any runner's page to start.", popFail: "Popularity data is unavailable right now.", popUpdated: (s) => `Updated ${s}`,
       tier_bronze: "Bronze", tier_silver: "Silver", tier_gold: "Gold", tier_plat: "Platinum", tier_diamond: "Diamond",
       pvTitleZh: "第四十八屆學界越野跑比賽", pvTitlePt: "48° Campeonato Escolar de Corta-Mato",
@@ -691,11 +693,17 @@
 
   let popTimer = null;
   const pageTimers = []; // 換頁時清除
-  async function fillPopularity() {
+  const POP_ALL = 1000; // 分類後仍要排得滿 50 名，故讀取全部有紀錄者（Supabase 單次上限 1000）
+  /* 人氣榜分類：今屆參賽及推斷在讀＝現就讀；已畢業及推斷已畢業＝已畢業；未能確認者兩邊都不列 */
+  const popGroup = (p) => ({ active: "cur", idle: "cur", grad: "grad", gradEst: "grad" })[p.status && p.status.code] || "";
+  const popValid = (r) => PEOPLE.has(r.pid) && !PEOPLE.get(r.pid).hidden && r.views > 0;
+  async function fillPopularity(group, gender) { // group 空字串＝沒有在讀資料，不分類
     const box = $("#popBoard"); if (!box) return;
     let rows;
-    try { rows = (await Views.top(50)).filter((r) => PEOPLE.has(r.pid) && !PEOPLE.get(r.pid).hidden && r.views > 0); }
-    catch (e) { box.innerHTML = `<p class="muted-note">${t("popFail")}</p>`; return; }
+    try {
+      rows = (await Views.top(POP_ALL)).filter((r) => popValid(r)
+        && (!group || popGroup(PEOPLE.get(r.pid)) === group) && (!gender || PEOPLE.get(r.pid).gender === gender)).slice(0, 50);
+    } catch (e) { box.innerHTML = `<p class="muted-note">${t("popFail")}</p>`; return; }
     if (!document.body.contains(box)) return;
     const prev = new Map([...box.querySelectorAll("[data-pid]")].map((el) => [el.dataset.pid, Number(el.dataset.v)]));
     if (!rows.length) { box.innerHTML = `<p class="muted-note">${t("popEmpty")}</p>`; }
@@ -731,11 +739,20 @@
 
     const yearChips = DB.editions.map((e) => `<button class="chip ${e.edition === ed.edition ? "on" : ""}" data-e="${e.edition}"><span class="num">${yearShort(e.year)}</span></button>`).join("");
     let body = "";
+    // 人氣榜切換鈕：就讀狀態（預設現就讀）及性別（預設全部）
+    const hasStatus = [...PEOPLE.values()].some((p) => p.status);
+    const ps = !hasStatus ? "" : params.get("ps") === "grad" ? "grad" : "cur";
+    const pg = ["M", "F"].includes(params.get("pg")) ? params.get("pg") : "";
     if (tab === "pop") {
-      body = `<div class="pop-head"><span class="live ${Views.live() ? "on" : "demo"}">${Views.live() ? t("popLive") : t("popDemo")}</span><span id="popUpdated" class="pop-upd"></span></div>
+      const popBtn = (attr, v, cur, cls, label) => `<button class="${cls}${v === cur ? " on" : ""}" ${attr}="${v}" aria-pressed="${v === cur}">${label}</button>`;
+      body = `<div class="pop-filters">
+          ${ps ? `<div class="toggle" role="group" aria-label="${t("popStatusLbl")}">${popBtn("data-ps", "cur", ps, "a", t("popCur"))}${popBtn("data-ps", "grad", ps, "a", t("popGrad"))}</div>` : ""}
+          <div class="toggle" role="group" aria-label="${t("popGenderLbl")}">${popBtn("data-pg", "", pg, "a", t("athAll"))}${popBtn("data-pg", "M", pg, "m", t("male"))}${popBtn("data-pg", "F", pg, "f", t("female"))}</div>
+        </div>
+        <div class="pop-head"><span class="live ${Views.live() ? "on" : "demo"}">${Views.live() ? t("popLive") : t("popDemo")}</span><span id="popUpdated" class="pop-upd"></span></div>
         ${Views.live() ? "" : `<p class="banner">${t("popDemoNote")}</p>`}
         <div id="popBoard"><div class="skeleton"><i class="sk-row"></i><i class="sk-row"></i></div></div>
-        <p class="muted-note">${t("popRule")}</p>`;
+        <p class="muted-note">${t("popRule")}${ps ? `<br>${t("popStatusNote")}` : ""}</p>`;
     } else if (tab === "ind") {
       const g = cat[0];
       const catBtns = (letters) => letters.split("").map((l) => `<button class="${cat === g + l ? "on" : ""}" data-c="${g + l}">${l}</button>`).join("");
@@ -781,10 +798,12 @@
     view.querySelectorAll("[data-e]").forEach((b) => b.onclick = () => go({ e: b.dataset.e }));
     view.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => go({ c: b.dataset.c }));
     view.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => go({ c: b.dataset.g + cat[1] }));
+    view.querySelectorAll("[data-ps]").forEach((b) => b.onclick = () => go({ ps: b.dataset.ps, pg }));
+    view.querySelectorAll("[data-pg]").forEach((b) => b.onclick = () => go({ ps, pg: b.dataset.pg }));
     // 只橫向置中已選屆別，不可令整頁上下捲動
     const on = $("#years .on"); if (on) { const box = on.parentElement; box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; }
     const mine = $(".medal.mine"); if (mine) mine.scrollIntoView({ block: "center" });
-    if (tab === "pop") { fillPopularity(); popTimer = setInterval(fillPopularity, 15000); }
+    if (tab === "pop") { fillPopularity(ps, pg); popTimer = setInterval(() => fillPopularity(ps, pg), 60000); }
   }
 
   /* ---------- 個人檔案 ---------- */
@@ -822,16 +841,17 @@
     if (h.podium > h.win) c.push(`<span class="hn hn-podium"><i aria-hidden="true">3</i>${t("hnPodium", h.podium)}</span>`);
     if (h.top10 > h.podium) c.push(`<span class="hn hn-top10"><i aria-hidden="true">10</i>${t("hnTop10", h.top10)}</span>`);
     if (h.team) c.push(`<span class="hn hn-team"><i aria-hidden="true">${ICON.crown}</i>${t("hnTeam", h.team)}</span>`);
-    if (h.pop) c.push(`<span class="hn hn-pop"><i aria-hidden="true">${ICON.fire}</i>${t("hnPop", h.pop)}</span>`);
+    if (h.pop) c.push(`<span class="hn hn-pop"><i aria-hidden="true">${ICON.fire}</i>${t("hnPop", h.pop, h.popGroup)}</span>`);
     return c.join("");
   }
   let popTop = { at: 0, rows: [] };
   async function markPopular(pid) {
     try {
-      if (Date.now() - popTop.at > 60000) popTop = { at: Date.now(), rows: (await Views.top(20)).filter((r) => PEOPLE.has(r.pid) && !PEOPLE.get(r.pid).hidden && r.views > 0).slice(0, 10) };
-      const k = popTop.rows.findIndex((r) => r.pid === pid) + 1;
+      if (Date.now() - popTop.at > 60000) popTop = { at: Date.now(), rows: (await Views.top(POP_ALL)).filter(popValid) };
+      const p = PEOPLE.get(pid), group = popGroup(p); // 名次跟人氣榜一致：在本身的現就讀／已畢業榜（男女合計）計頭十
+      const k = popTop.rows.filter((r) => popGroup(PEOPLE.get(r.pid)) === group).slice(0, 10).findIndex((r) => r.pid === pid) + 1;
       const box = $("#pHonors"), hero = $("#pHero"); if (!k || !box || !hero) return;
-      const p = PEOPLE.get(pid), H = honorsOf(p); H.pop = k;
+      const H = honorsOf(p); H.pop = k; H.popGroup = group ? t(group === "cur" ? "popCur" : "popGrad") : "";
       box.innerHTML = honorChips(H);
       hero.classList.add("honor-pop");
       if (!H.tier) hero.classList.add("honor");

@@ -544,6 +544,9 @@ a.mini-row:active { background: rgb(255 255 255 / .08); }
 .lvup.still .lvup-text { animation: fadeHold 1.6s linear both; }
 @keyframes fadeHold { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 
+.pop-filters { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.pop-filters .toggle { display: flex; }
+.pop-filters .toggle button { flex: 1; }
 .pop-head { display: flex; align-items: center; justify-content: space-between; margin: var(--s4) 0 var(--s2); }
 .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 3px 10px; border-radius: var(--r-pill); }
 .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
