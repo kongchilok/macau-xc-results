@@ -572,7 +572,9 @@ a.mini-row:active { background: rgb(255 255 255 / .08); }
 /* ---------- 人氣（精簡版）：校徽角落等級徽章＋一行細字 ---------- */
 .crest-chain { position: absolute; }
 /* 等級徽章：名字旁的錦旗（向右的尖角＝向前跑），金屬色按人氣等級 */
-.hero h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.hero .h-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-right: 84px; }
+.hero:has(.crest-chain.multi) .h-row { padding-right: 130px; }
+.hero .h-row h1, .hero:has(.crest-chain.multi) .h-row h1 { padding-right: 0; }
 .lv-tag { position: relative; display: inline-flex; align-items: stretch; height: 26px; overflow: hidden; flex: none;
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
   border-radius: 6px 0 0 6px; background: linear-gradient(160deg, var(--lv1), var(--lv2)); color: #13161c; line-height: 1;

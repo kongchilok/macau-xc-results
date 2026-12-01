@@ -873,7 +873,7 @@
 
     view.innerHTML = `
       <section class="hero${H.tier ? ` honor honor-${H.tier}` : ""}" id="pHero">
-        <h1><span class="h-name">${esc(lang === "zh" ? (p.name_zh || p.name_pt) : (p.name_pt || p.name_zh))}</span>${lvCorner(0)}</h1>
+        <div class="h-row"><h1>${esc(lang === "zh" ? (p.name_zh || p.name_pt) : (p.name_pt || p.name_zh))}</h1>${lvCorner(0)}</div>
         <div class="pt">${esc(lang === "zh" ? p.name_pt : p.name_zh)}</div>
         <div class="schools">${schools}</div>
         <div class="st-line">${statusChip(p, true)}</div>
