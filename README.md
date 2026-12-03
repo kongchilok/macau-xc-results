@@ -74,7 +74,7 @@ python -P -X utf8 scripts/verify48.py <個人賽.pdf> <團體賽.pdf>
 python -P -X utf8 scripts/seed_pids.py docs/data/results.json supabase/002_seed_pids.sql
 ```
 
-6. 檢查 `index.html` 版本號、分享圖 `og.png`（仍寫「十屆」），跑全部測試後才推送
+6. 檢查 `index.html` 版本號、分享圖 `og.png`（`宣傳/製圖材料/tools/facebook.py og <docs 資料夾>` 產生），跑全部測試後才推送
 
 ## 自動測試
 

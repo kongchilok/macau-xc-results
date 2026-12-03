@@ -5,7 +5,7 @@
  "source": "澳門國際機場 METAR（經 Ogimet 取得）",
  "source_en": "Macau International Airport METAR reports (via Ogimet)",
  "source_url": "https://www.ogimet.com/",
- "generated": "2026-11-22",
+ "generated": "2026-12-03",
  "races": [
   {
    "edition": 38,
@@ -254,6 +254,28 @@
    ],
    "level": "mild",
    "date_source": "《澳門體育週報》賽後報道及 2025/2026 學年比賽總表"
+  },
+  {
+   "edition": 48,
+   "date": "2026-11-29",
+   "window": "08:00–12:45",
+   "basis": "actual",
+   "temp_min": 20,
+   "temp_max": 22,
+   "temp_avg": 21.3,
+   "rh_avg": 58,
+   "rh_max": 64,
+   "dew_avg": 12.6,
+   "wind_avg": 20,
+   "rain_reports": 0,
+   "obs": 10,
+   "run_index": 125,
+   "slow_pct": [
+    1,
+    2
+   ],
+   "level": "mild",
+   "date_source": "2026/2027 學年第四十八屆學界越野跑比賽秩序冊（比賽時間表）"
   }
  ]
 }

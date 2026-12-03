@@ -95,9 +95,9 @@
       wxRecTitle: "歷屆比賽天氣", wxRecSub: "比較各屆成績時，可參考當日氣溫及濕度", wxDate: "比賽日期", wxShort: (t, h) => `約 ${t}°C · 濕度 ${h}%`,
       wxDayFmt: (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; },
       lvTitle: (n) => `第${n}屆即時成績`, lvGo: "即時成績", lvLive: "直播中", lvDemo: "示範重播", lvNote: "非官方即時紀錄：由工作人員於終點人手輸入，或有錯漏；名次及成績以教育及青年發展局公布為準。",
-      paTitle: (n) => `第${n}屆各組冠軍`, paSwipe: "左右掃看更多", paAlt: (c, n) => `${c}冠軍 ${n}`, tcKick: (n) => `第${n}屆・團體冠軍`, tcScore: "團體分數", tcNote: "按大會公佈",
+      paTitle: (n) => `第${n}屆各組冠軍`, paSwipe: "左右掃看更多", paAlt: (c, n) => `${c}冠軍 ${n}`, tcKick: (n) => `第${n}屆・團體冠軍`, tcScore: "團體分數", tcNote: "冠軍按教育及青年發展局公布；分數為各校首名完成者名次之和",
       afTitle: (n) => `第${n}屆學界越野跑 完滿結束`, afSub: "多謝參與！輸入號碼布及姓名即可查詢", afCert: "查完賽紀念卡", afCertSub: "按大會成績・名次及時間・可匯出", afPhoto: "查比賽相片", afPhotoSub: "找出有你號碼布的相片・免費下載", afRes: "成績公佈", afResSub: "十組全組名單及團體成績",
-      ofTitle: (n) => `第${n}屆成績公佈`, ofNote: "按大會公佈的成績整理（非官方）；正式成績以教育及青年發展局公布為準。", ofTeamNote: "團體冠軍按大會公佈。", ofTeamMeta: (k, n) => `${k} 隊計分・每隊計 ${n} 人`, ofOffScore: (x) => `大會公佈 ${x} 分`, ofTeamNote2: (k, n) => `按章程以大會公佈的個人名次計算：每隊首 ${n} 名完成者名次相加，少者勝；同分比較首名隊員名次。另有 ${k} 間學校完成人數不足 ${n} 人，不計團體分。非官方計算，團體獎以大會公佈為準。`,
+      ofTitle: (n) => `第${n}屆成績公佈`, ofNote: "按教育及青年發展局正式公布的成績整理（非官方網站）；如有出入，以官方公布為準。", ofTeamNote: "團體冠軍按教育及青年發展局公布。", ofTeamMeta: (k, n) => `${k} 隊計分・每隊計 ${n} 人`, ofOffScore: (x) => `官方 ${x} 分`, ofTeamNote2: (k, n) => `按章程以官方公布的個人名次計算：每隊首 ${n} 名完成者名次相加，少者勝；同分比較首名隊員名次。另有 ${k} 間學校完成人數不足 ${n} 人，不計團體分。團體冠軍與官方公布一致；其餘名次為非官方計算。`,
       lvClosed: "比賽已完成，即時排名已關閉。名次及成績以教育及青年發展局公布的官方成績為準；完賽紀念卡已按大會公布的成績更新。",
       lvDemoNote: (n) => `示範重播：以第${n}屆的官方成績模擬即時更新，並非今屆賽果。`, lvWait: "比賽尚未開始，開賽後本頁會自動更新。", lvReady: "未開始", lvRunning: "進行中", lvDone: "已完成",
       lvElapsed: "比賽用時", lvCutoff: "距達標時間", lvCutoffOver: "已到達標時間", lvHeat: (h, n) => `第 ${h} 組（共 ${n} 組）`,
@@ -229,9 +229,9 @@
       wxRecTitle: "Race-day weather by year", wxRecSub: "Useful when comparing times between years", wxDate: "Race date", wxShort: (t, h) => `About ${t}°C · ${h}% humidity`,
       wxDayFmt: (s) => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
       lvTitle: (n) => `Edition ${n} live results`, lvGo: "Live results", lvLive: "Live", lvDemo: "Demo replay", lvNote: "Unofficial live record entered by hand at the finish and may contain errors. Official results from DSEDJ prevail.",
-      paTitle: (n) => `Edition ${n} category winners`, paSwipe: "Swipe for more", paAlt: (c, n) => `${c} winner ${n}`, tcKick: (n) => `Edition ${n} · Team champions`, tcScore: "Team score", tcNote: "As announced by the organiser",
+      paTitle: (n) => `Edition ${n} category winners`, paSwipe: "Swipe for more", paAlt: (c, n) => `${c} winner ${n}`, tcKick: (n) => `Edition ${n} · Team champions`, tcScore: "Team score", tcNote: "Champions as published by DSEDJ; score = sum of places of the scoring runners",
       afTitle: (n) => `Edition ${n} is complete`, afSub: "Thank you for taking part! Look up with your bib number and name.", afCert: "Finisher card", afCertSub: "Official place and time, ready to save", afPhoto: "Race photos", afPhotoSub: "Find photos showing your bib, free to download", afRes: "Results", afResSub: "Full results and team scores for all ten categories",
-      ofTitle: (n) => `Edition ${n} results`, ofNote: "Compiled from the results announced by the organiser (unofficial). Official results from DSEDJ prevail.", ofTeamNote: "Team champions as announced by the organiser.", ofTeamMeta: (k, n) => `${k} teams scored · ${n} runners each`, ofOffScore: (x) => `Official: ${x}`, ofTeamNote2: (k, n) => `Calculated from the official individual places: the first ${n} finishers of each school are added; lowest wins; ties go to the better first runner. ${k} more schools had fewer than ${n} finishers and are not scored. Unofficial; team awards as announced by the organiser.`,
+      ofTitle: (n) => `Edition ${n} results`, ofNote: "Compiled from the official results published by DSEDJ (unofficial site). The official publication prevails.", ofTeamNote: "Team champions as published by DSEDJ.", ofTeamMeta: (k, n) => `${k} teams scored · ${n} runners each`, ofOffScore: (x) => `Official: ${x}`, ofTeamNote2: (k, n) => `Calculated from the official individual places: the first ${n} finishers of each school are added; lowest wins; ties go to the better first runner. ${k} more schools had fewer than ${n} finishers and are not scored. Champions match the official publication; other team places are unofficial.`,
       lvClosed: "The race is over and live rankings are closed. Official results from DSEDJ prevail; finisher cards now use the results announced by the organiser.",
       lvDemoNote: (n) => `Demo replay of edition ${n} official results, not this year's race.`, lvWait: "The race has not started. This page updates automatically.", lvReady: "Not started", lvRunning: "Running", lvDone: "Finished",
       lvElapsed: "Elapsed", lvCutoff: "To cut-off", lvCutoffOver: "Cut-off reached", lvHeat: (h, n) => `Heat ${h} of ${n}`,
@@ -557,17 +557,18 @@
       { cls: "c-green", title: t("latestChamps", ed.year, ed.edition), body: `<div class="mini">${champRows}</div>`, more: `#/rank?e=${ed.edition}&c=MA` },
     ];
 
-    // 第 48 屆團體冠軍（大會公佈，docs/data/champ48.json）：邀請卡款式，放在資訊卡最前面
-    const teamCards = ((DB.champ && DB.champ.teams) || []).map((x) => {
-      const zh = zhOfAbbr(x.abbr), img = DB.crests[x.abbr];
-      return `<a class="card tc-card ${x.cat[0] === "M" ? "m" : "f"}" href="${schoolHref(zh)}" style="${img ? `--crest:url(${img})` : ""}">
+    // 第 48 屆團體冠軍（docs/data/champ48.json；冠軍與教青局團體賽成績一致）：十組匯總成一張卡，放在資訊卡最前面
+    const tcs = (DB.champ && DB.champ.teams) || [];
+    const tcOrder = ["MA", "FA", "MB", "FB", "MC", "FC", "MD", "FD", "ME", "FE"];
+    const tcCell = (x) => {
+      const zh = zhOfAbbr(x.abbr);
+      return `<a class="tc-cell ${x.cat[0] === "M" ? "m" : "f"}" href="${schoolHref(zh)}"><span class="tc-c">${esc(catLabel(x.cat))}</span>${crest(zh, "xs")}<span class="tc-s">${esc(school(zh))}</span><b class="num">${x.score}</b></a>`;
+    };
+    const tcSorted = tcOrder.map((c) => tcs.find((x) => x.cat === c)).filter(Boolean);
+    const teamCards = tcs.length ? [`<article class="card tc-card tc-all">
         <span class="tc-kick">${esc(t("tcKick", (DB.race && DB.race.edition) || 48))}</span>
-        <span class="tc-crest">${img ? `<img src="${esc(img)}" alt="">` : `<b>${esc(x.abbr)}</b>`}</span>
-        <span class="tc-cat">${esc(catLabel(x.cat))}</span>
-        <b class="tc-school">${esc(school(zh))}</b>
-        <span class="tc-score"><small>${esc(t("tcScore"))}</small><b class="num">${x.score}</b></span>
-        <span class="tc-note">${esc(t("tcNote"))}</span></a>`;
-    });
+        <div class="tc-grid">${tcSorted.map(tcCell).join("")}</div>
+        <span class="tc-note">${esc(t("tcNote"))}</span></article>`] : [];
     const quick = CATS.map((c) => `<a class="${c[0] === "M" ? "m" : "f"}" href="#/rank?e=${ed.edition}&c=${c}">${c[1]}<small>${t(c[0] === "M" ? "male" : "female")}</small></a>`).join("");
 
     view.innerHTML = `

@@ -21,6 +21,7 @@
     {"year": "2022/23", "edition": 44, "format": "pdf", "files": {"individual": 89995, "team": 89996}},
     {"year": "2023/24", "edition": 45, "format": "pdf", "files": {"individual": 96940, "team": 96939}},
     {"year": "2024/25", "edition": 46, "format": "pdf", "files": {"individual": 698632, "team": 698642}},
-    {"year": "2025/26", "edition": 47, "format": "pdf", "files": {"individual": 706663, "team": 706664}}
+    {"year": "2025/26", "edition": 47, "format": "pdf", "files": {"individual": 706663, "team": 706664}},
+    {"year": "2026/27", "edition": 48, "format": "pdf", "files": {"individual": 715769, "team": 715770}}
   ]
 }

@@ -101,9 +101,11 @@ def test_share_preview_tags(page):
 def test_home(page):
     go(page, "#/")
     teams = len(json.loads((ROOT / "docs/data/champ48.json").read_text(encoding="utf-8"))["teams"]) if (ROOT / "docs/data/champ48.json").exists() else 0
-    expect(page.locator(".card")).to_have_count(5 + teams)   # 第 48 屆團體冠軍卡放最前
-    expect(page.locator(".tc-card")).to_have_count(teams)
-    expect(page.locator(".dots i")).to_have_count(5 + teams)
+    k = 1 if teams else 0   # 第 48 屆十組團體冠軍匯總成一張卡，放最前
+    expect(page.locator(".card")).to_have_count(5 + k)
+    expect(page.locator(".tc-card")).to_have_count(k)
+    expect(page.locator(".tc-cell")).to_have_count(teams)
+    expect(page.locator(".dots i")).to_have_count(5 + k)
     expect(page.locator(".quick a")).to_have_count(10)
     expect(page.locator(".dock a")).to_have_count(4)
     expect(page.locator('.dock a[data-nav="home"]')).to_have_class("on")

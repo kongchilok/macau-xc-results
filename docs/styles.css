@@ -1036,6 +1036,14 @@ a.medal:hover { background: var(--surface-2); }
 .tc-score small { font-size: 13px; font-weight: 700; color: rgb(255 255 255 / .75); }
 .tc-score b { font-size: 34px; font-weight: 800; }
 .tc-note { font-size: 11px; color: rgb(255 255 255 / .55); }
+/* 十組團體冠軍匯總卡 */
+.card.tc-all { justify-content: flex-start; gap: 8px; padding: var(--s3) var(--s3) var(--s3); }
+.tc-grid { display: grid; gap: 4px; width: 100%; }
+.tc-cell { display: grid; grid-template-columns: 40px auto 1fr auto; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 10px; background: rgb(255 255 255 / .07); border: 1px solid rgb(246 197 68 / .22); color: #fff; text-decoration: none; text-align: left; min-width: 0; }
+.tc-cell:hover { background: rgb(255 255 255 / .12); }
+.tc-cell .tc-c { font-weight: 900; font-size: 13px; } .tc-cell.m .tc-c { color: #9cc9ff; } .tc-cell.f .tc-c { color: #ffa9c9; }
+.tc-cell .tc-s { font-size: 14px; font-weight: 800; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tc-cell b { color: var(--gold); font-size: 16px; font-weight: 800; }
 
 /* 相片大圖：匯出專屬成績卡（相片＋成績） */
 .pc-btn { display: grid; gap: 2px; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; border-radius: 14px; background: var(--gold); color: #2a1e00; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; }
