@@ -110,8 +110,8 @@ def test_home(page):
     expect(page.locator(".dock a")).to_have_count(4)
     expect(page.locator('.dock a[data-nav="home"]')).to_have_class("on")
     champ = EDS[48]["categories"]["MA"]["individual"][0]
-    last = page.locator("#carousel .card").last         # 各組冠軍放最尾，標題寫明學年及屆數
-    expect(last.locator("h3")).to_have_text(f"{EDS[48]['year']}學年第48屆學界越野跑各組冠軍")
+    last = page.locator("#carousel .card").first        # 最新一屆個人冠軍放最前，標題簡短
+    expect(last.locator("h3")).to_have_text("第48屆各組個人冠軍")
     expect(last).to_contain_text(champ["name_zh"])
     expect(last).to_contain_text(champ["time"])
     expect(last).not_to_contain_text("最新一屆")
@@ -215,13 +215,15 @@ def test_records_page(page):
     all_ma = [r for e in DATA["editions"] for r in e["categories"]["MA"]["individual"]]
     best = min(all_ma, key=lambda r: r["seconds"])
     expect(page.locator(".rec-time")).to_have_text(best["time"])
-    expect(page.locator("#trend polyline")).to_have_count(2)
-    expect(page.locator("#trend circle")).to_have_count(22)
+    expect(page.locator("#trend polyline")).to_have_count(4)   # 第 38 屆起實線＋舊屆虛線
+    pts = sum(1 for e in DATA["editions"] for k in (0, 9) if len(e["categories"]["MA"]["individual"]) > k)
+    expect(page.locator("#trend circle")).to_have_count(pts)
+    expect(page.locator("#trend .legacy-band")).to_have_count(1)
     expect(page.locator(".board").first.locator(".row")).to_have_count(10)
     expect(page.locator("#fin .bar")).to_have_count(5)
     expect(page.locator(".board").nth(1).locator(".medal")).to_have_count(21)   # 團體冠軍歷史包括第 28 至 37 屆
     page.click("#trend summary")
-    expect(page.locator("#trend tbody tr")).to_have_count(11)
+    expect(page.locator("#trend tbody tr")).to_have_count(len(DATA["editions"]))
     no_hscroll(page)
 
 
@@ -296,7 +298,7 @@ def test_dock_marks_current_page(page):
 
 # ---------- 第 48 屆預覽、校徽、在讀／畢業 ----------
 def test_home_promo_poster(page):
-    """賽前：每次進入首頁彈出海報，關閉按鈕 3 秒後才可按。賽後（site.json live_closed）：彈出紀念卡＋相片兩個大按鈕，即時可關"""
+    """賽前：每次進入首頁彈出海報，關閉按鈕 3 秒後才可按。賽後（site.json live_closed）：彈出隨機一張個人冠軍卡，同樣 3 秒後才可關"""
     race = json.loads((ROOT / "docs/data/race48.json").read_text(encoding="utf-8"))
     site = json.loads((ROOT / "docs/data/site.json").read_text(encoding="utf-8"))
     import datetime
@@ -307,8 +309,10 @@ def test_home_promo_poster(page):
             pytest.skip("賽後一個月不再彈出")
         go(page, "#/")
         expect(page.locator(".promo-after")).to_be_visible()
-        expect(page.locator(".promo-after .af-btn")).to_have_count(3)
-        expect(page.locator(".promo-x")).to_be_enabled()
+        expect(page.locator(".promo-after .pa-one img")).to_have_count(1)   # 隨機一張個人冠軍卡
+        expect(page.locator(".promo-after .af-btn")).to_have_count(0)
+        expect(page.locator(".promo-x")).to_be_disabled()
+        expect(page.locator(".promo-x")).to_be_enabled(timeout=4000)
         page.click(".promo-x")
         expect(page.locator(".promo")).to_have_count(0)
         no_hscroll(page)
@@ -316,8 +320,8 @@ def test_home_promo_poster(page):
         page.wait_for_function("location.hash.startsWith('#/rank')")
         page.click('.dock a[data-nav="home"]')
         expect(page.locator(".promo-after")).to_be_visible()
-        page.click(".promo-after .af-photo")
-        page.wait_for_function("location.hash.startsWith('#/photos')")
+        page.click(".promo-after .pa-one")
+        page.wait_for_function("location.hash.startsWith('#/p/')")
         expect(page.locator(".promo")).to_have_count(0)
         return
     if days < 0:
@@ -1928,7 +1932,8 @@ def test_legacy_editions_reference_only(page):
     newest = [e for e in DATA["editions"] if not e.get("legacy")]
     best = min((r for e in newest for r in e["categories"]["MA"]["individual"]), key=lambda r: r["seconds"])
     expect(page.locator(".rec-time")).to_have_text(best["time"])
-    expect(page.locator("#trend circle")).to_have_count(2 * len(newest))
+    expect(page.locator("#trend circle")).to_have_count(2 * len(DATA["editions"]))   # 走勢圖連舊屆（灰底）
+    expect(page.locator("#trend .legacy-band")).to_be_visible()
     # 有舊屆紀錄的運動員
     pid = next(r["pid"] for r in EDS[30]["categories"]["ME"]["individual"] if any(r["pid"] == x["pid"] for c in EDS[38]["categories"].values() for x in c["individual"]))
     go(page, f"#/p/{pid}")

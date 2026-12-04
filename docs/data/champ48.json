@@ -1,13 +1,13 @@
 {
  "_note": "第 48 屆賽後首頁：cards＝個人冠軍榮譽卡圖片（docs/img/champ48/，宣傳/製圖材料/tools/champ_cards.py 產生；只收有清楚比賽相片的冠軍，男E、女D、女E 未有合適相片）；teams＝團體冠軍（學校簡稱、分數；冠軍與教青局 2026-12 公布的團體賽成績一致，分數按章程 5.8 以官方個人名次計算）。",
  "cards": [
-  {"cat": "MA", "img": "img/champ48/MA.jpg?v=20261130b", "name": "李汶健"},
-  {"cat": "FA", "img": "img/champ48/FA.jpg?v=20261130b", "name": "黃霈瑜"},
-  {"cat": "MB", "img": "img/champ48/MB.jpg?v=20261130b", "name": "黃昇濠"},
-  {"cat": "FB", "img": "img/champ48/FB.jpg?v=20261130b", "name": "陳思穎"},
-  {"cat": "MC", "img": "img/champ48/MC.jpg?v=20261130b", "name": "趙梓昊"},
-  {"cat": "FC", "img": "img/champ48/FC.jpg?v=20261130b", "name": "呂樂瑤"},
-  {"cat": "MD", "img": "img/champ48/MD.jpg?v=20261130b", "name": "陳浩睿"}
+  {"cat": "MA", "img": "img/champ48/MA.jpg?v=20261204a", "name": "李汶健"},
+  {"cat": "FA", "img": "img/champ48/FA.jpg?v=20261204a", "name": "黃霈瑜"},
+  {"cat": "MB", "img": "img/champ48/MB.jpg?v=20261204a", "name": "黃昇濠"},
+  {"cat": "FB", "img": "img/champ48/FB.jpg?v=20261204a", "name": "陳思穎"},
+  {"cat": "MC", "img": "img/champ48/MC.jpg?v=20261204a", "name": "趙梓昊"},
+  {"cat": "FC", "img": "img/champ48/FC.jpg?v=20261204a", "name": "呂樂瑤"},
+  {"cat": "MD", "img": "img/champ48/MD.jpg?v=20261204a", "name": "陳浩睿"}
  ],
  "teams": [
   {"cat": "MA", "abbr": "YW", "score": 51},

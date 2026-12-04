@@ -8,7 +8,7 @@
       disclaimer: "本網站為非官方整理，資料來自教育及青年發展局「學界比賽」網頁公布的成績，如有出入，以官方公布為準。",
       source: "官方資料來源", removal: "申請移除個人資料",
       male: "男子", female: "女子", group: "組", secondary: "中學", primary: "小學",
-      edition: (n) => `第${n}屆`, latestChamps: (y, n) => `${y}學年第${n}屆學界越野跑各組冠軍`, medalTitle: "學校團體冠軍榜",
+      edition: (n) => `第${n}屆`, latestChamps: (y, n) => `第${n}屆各組個人冠軍`, medalTitle: "學校團體冠軍榜",
       medalNote: (a, b) => `只計算團體冠軍，統計期間為 ${a} 至 ${b}`, fastest: "近十一屆最快成績", fastestNote: "各屆賽道距離或有不同，成績未按距離調整。",
       streak: "團體冠軍連續衛冕", streakNote: "由最新一屆起向前計算連續奪得團體冠軍的屆數", kings: "個人冠軍次數最多",
       kingsNote: "歷屆個人賽奪冠次數（第 28 屆起）", times: "次", years: "連冠", quick: "最新一屆成績", quickAll: "全部成績",
@@ -20,8 +20,8 @@
       season: "學年", lowerFaster: "縱軸已倒置：位置愈高代表成績愈快；成績未按距離調整", tableView: "以表格顯示",
       distBanner: (k, d, r) => `${d ? `第 48 屆本組 ${d.toLocaleString()} 米${r && r !== d ? `（章程 ${r.toLocaleString()} 米，以秩序冊為準）` : ""}。` : ""}各屆距離不一，紀錄未按距離調整。`,
       distSched: "秩序冊", distRules: "章程", distDiffer: "兩者不一致，以比賽當日秩序冊為準", distSame: "兩者一致",
-      recordTitle: (c) => `${c} · 近十一屆最快成績`, trendTitle: "冠軍及第十名成績走勢", champTime: "冠軍", tenthTime: "第十名",
-      legacy: "第 28 至 37 屆賽道與現時不同，成績只供參考，不計入紀錄及走勢。", legacyTag: "只供參考",
+      recordTitle: (c) => `${c} · 近十一屆最快成績`, trendTitle: "冠軍及第十名成績走勢", trendLegacy: "舊賽道・只供參考", trendLegacyNote: "灰底為第 28 至 37 屆，賽道不同，只供參考", champTime: "冠軍", tenthTime: "第十名",
+      legacy: "第 28 至 37 屆賽道與現時不同，成績只供參考，不計入紀錄；走勢圖以灰底另行標示。", legacyTag: "只供參考",
       provisional: (n) => `第 ${n} 屆成績按大會公佈名單暫錄，尚待與教育及青年發展局正式公布的成績核對。`, top10Title: "近十一屆最快十名", finTitle: "完成人數", finNote: "第 38 至 43 屆只公布頭十名，未有完整人數。", teamHist: "歷屆團體冠軍", streakNow: (n) => `現已連續 ${n} 屆奪冠`,
       rangeSub: (a, b) => `${a} 至 ${b}`, asOf: (n) => `截至第${n}屆`, skip: "跳至主要內容", searchLabel: "搜尋運動員或學校", navLabel: "主選單",
       langAria: "Switch to English", loadFail: "資料載入失敗", loadFailText: "請檢查網絡連線後再試。", retry: "重新載入",
@@ -96,7 +96,7 @@
       wxRecTitle: "歷屆比賽天氣", wxRecSub: "比較各屆成績時，可參考當日氣溫及濕度", wxDate: "比賽日期", wxShort: (t, h) => `約 ${t}°C · 濕度 ${h}%`,
       wxDayFmt: (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; },
       lvTitle: (n) => `第${n}屆即時成績`, lvGo: "即時成績", lvLive: "直播中", lvDemo: "示範重播", lvNote: "非官方即時紀錄：由工作人員於終點人手輸入，或有錯漏；名次及成績以教育及青年發展局公布為準。",
-      paTitle: (n) => `第${n}屆各組冠軍`, paSwipe: "左右掃看更多", paAlt: (c, n) => `${c}冠軍 ${n}`, tcKick: (n) => `第${n}屆・團體冠軍`, tcScore: "團體分數", tcNote: "冠軍按教育及青年發展局公布；分數為各校首名完成者名次之和",
+      paTitle: (n) => `第${n}屆個人冠軍`, paSwipe: "左右掃看更多", paAlt: (c, n) => `${c}冠軍 ${n}`, tcKick: (n) => `第${n}屆・團體冠軍`, tcScore: "團體分數", tcNote: "冠軍按教育及青年發展局公布；分數為各校首名完成者名次之和",
       afTitle: (n) => `第${n}屆學界越野跑 完滿結束`, afSub: "多謝參與！輸入號碼布及姓名即可查詢", afCert: "查完賽紀念卡", afCertSub: "按大會成績・名次及時間・可匯出", afPhoto: "查比賽相片", afPhotoSub: "找出有你號碼布的相片・免費下載", afRes: "成績公佈", afResSub: "十組全組名單及團體成績",
       ofTitle: (n) => `第${n}屆成績公佈`, ofNote: "按教育及青年發展局正式公布的成績整理（非官方網站）；如有出入，以官方公布為準。", ofTeamNote: "團體冠軍按教育及青年發展局公布。", ofTeamMeta: (k, n) => `${k} 隊計分・每隊計 ${n} 人`, ofOffScore: (x) => `官方 ${x} 分`, ofTeamNote2: (k, n) => `按章程以官方公布的個人名次計算：每隊首 ${n} 名完成者名次相加，少者勝；同分比較首名隊員名次。另有 ${k} 間學校完成人數不足 ${n} 人，不計團體分。團體冠軍與官方公布一致；其餘名次為非官方計算。`,
       lvClosed: "比賽已完成，即時排名已關閉；成績以教育及青年發展局公布為準。",
@@ -143,7 +143,7 @@
       disclaimer: "Unofficial site. Results are compiled from the School Sports Competitions pages of the Education and Youth Development Bureau (DSEDJ); official publications prevail.",
       source: "Official source", removal: "Request removal",
       male: "Boys", female: "Girls", group: "", secondary: "Secondary", primary: "Primary",
-      edition: (n) => `${n}th edition`, latestChamps: (y, n) => `${y} · ${n}th Inter-school Cross Country: category champions`, medalTitle: "School team titles",
+      edition: (n) => `${n}th edition`, latestChamps: (y, n) => `Edition ${n} winners`, medalTitle: "School team titles",
       medalNote: (a, b) => `Team titles only, ${a} to ${b}`, fastest: "Fastest times, last 11 editions", fastestNote: "Course distance may differ between years; times are not distance-adjusted.",
       streak: "Active team streaks", streakNote: "Consecutive team titles up to the latest edition", kings: "Most individual titles",
       kingsNote: "Individual wins since edition 28", times: "×", years: "in a row", quick: "Latest results", quickAll: "All results",
@@ -155,8 +155,8 @@
       season: "Season", lowerFaster: "Axis inverted: higher is faster; not distance-adjusted", tableView: "Table view",
       distBanner: (k, d, r) => `${d ? `Edition 48: ${d.toLocaleString()} m${r && r !== d ? ` (rules: ${r.toLocaleString()} m; the race schedule applies)` : ""}. ` : ""}Distances vary between years; records are not distance-adjusted.`,
       distSched: "Race schedule", distRules: "Rules", distDiffer: "They differ; the race-day schedule applies", distSame: "Both agree",
-      recordTitle: (c) => `${c} · fastest in 11 editions`, trendTitle: "Winning and 10th-place times", champTime: "Winner", tenthTime: "10th place",
-      legacy: "Editions 28 to 37 used a different course; times are for reference only and excluded from records and trends.", legacyTag: "reference only",
+      recordTitle: (c) => `${c} · fastest in 11 editions`, trendTitle: "Winning and 10th-place times", trendLegacy: "Old course · reference", trendLegacyNote: "shaded: editions 28 to 37, different course, for reference only", champTime: "Winner", tenthTime: "10th place",
+      legacy: "Editions 28 to 37 used a different course; times are for reference only, excluded from records and shaded separately in trend charts.", legacyTag: "reference only",
       provisional: (n) => `Edition ${n} results are provisional (from the organiser's posted lists) and have not yet been checked against the official DSEDJ publication.`, top10Title: "Ten fastest, last 11 editions", finTitle: "Finishers", finNote: "Editions 38 to 43 published the top 10 only.", teamHist: "Team champions by year", streakNow: (n) => `${n} in a row`,
       rangeSub: (a, b) => `${a} to ${b}`, asOf: (n) => `Up to edition ${n}`, skip: "Skip to main content", searchLabel: "Search students or schools", navLabel: "Main menu",
       langAria: "切換至中文", loadFail: "Data failed to load", loadFailText: "Check your connection and try again.", retry: "Reload",
@@ -231,7 +231,7 @@
       wxRecTitle: "Race-day weather by year", wxRecSub: "Useful when comparing times between years", wxDate: "Race date", wxShort: (t, h) => `About ${t}°C · ${h}% humidity`,
       wxDayFmt: (s) => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
       lvTitle: (n) => `Edition ${n} live results`, lvGo: "Live results", lvLive: "Live", lvDemo: "Demo replay", lvNote: "Unofficial live record entered by hand at the finish and may contain errors. Official results from DSEDJ prevail.",
-      paTitle: (n) => `Edition ${n} category winners`, paSwipe: "Swipe for more", paAlt: (c, n) => `${c} winner ${n}`, tcKick: (n) => `Edition ${n} · Team champions`, tcScore: "Team score", tcNote: "Champions as published by DSEDJ; score = sum of places of the scoring runners",
+      paTitle: (n) => `Edition ${n} winners`, paSwipe: "Swipe for more", paAlt: (c, n) => `${c} winner ${n}`, tcKick: (n) => `Edition ${n} · Team champions`, tcScore: "Team score", tcNote: "Champions as published by DSEDJ; score = sum of places of the scoring runners",
       afTitle: (n) => `Edition ${n} is complete`, afSub: "Thank you for taking part! Look up with your bib number and name.", afCert: "Finisher card", afCertSub: "Official place and time, ready to save", afPhoto: "Race photos", afPhotoSub: "Find photos showing your bib, free to download", afRes: "Results", afResSub: "Full results and team scores for all ten categories",
       ofTitle: (n) => `Edition ${n} results`, ofNote: "Compiled from the official results published by DSEDJ (unofficial site). The official publication prevails.", ofTeamNote: "Team champions as published by DSEDJ.", ofTeamMeta: (k, n) => `${k} teams scored · ${n} runners each`, ofOffScore: (x) => `Official: ${x}`, ofTeamNote2: (k, n) => `Calculated from the official individual places: the first ${n} finishers of each school are added; lowest wins; ties go to the better first runner. ${k} more schools had fewer than ${n} finishers and are not scored. Champions match the official publication; other team places are unofficial.`,
       lvClosed: "The race is over and live rankings are closed. Official results from DSEDJ prevail.",
@@ -557,7 +557,7 @@
       { cls: "c-steel", sub: t("rangeSub", DB.editions.filter((e) => !e.legacy).at(-1).year, years[0]), title: t("fastest"), body: `<div class="mini">${fastRows}</div>`, note: t("fastestNote"), more: "#/records" },
       { cls: "c-green", sub: t("asOf", ed.edition), title: t("streak"), body: `<div class="mini">${streakRows}</div>`, note: t("streakNote"), more: `#/rank?t=team&e=${ed.edition}` },
       { cls: "c-gold", sub: t("kingsNote"), title: t("kings"), body: `<div class="mini">${kingRows}</div>`, more: "#/athletes?k=champ" },
-      { cls: "c-green", title: t("latestChamps", ed.year, ed.edition), body: `<div class="mini">${champRows}</div>`, more: `#/rank?e=${ed.edition}&c=MA` },
+      { cls: "c-green", sub: ed.year, title: t("latestChamps", ed.year, ed.edition), body: `<div class="mini">${champRows}</div>`, more: `#/rank?e=${ed.edition}&c=MA` },
     ];
 
     // 第 48 屆團體冠軍（docs/data/champ48.json；冠軍與教青局團體賽成績一致）：十組匯總成一張卡，放在資訊卡最前面
@@ -574,9 +574,11 @@
         <span class="tc-note">${esc(t("tcNote"))}</span></article>`] : [];
     const quick = CATS.map((c) => `<a class="${c[0] === "M" ? "m" : "f"}" href="#/rank?e=${ed.edition}&c=${c}">${c[1]}<small>${t(c[0] === "M" ? "male" : "female")}</small></a>`).join("");
 
+    // 最新一屆放最前：個人冠軍 → 團體冠軍 → 其餘資訊卡
+    const cardHtml = (k) => `<article class="card ${k.cls}"><h3>${esc(k.title)}</h3>${k.more ? `<a class="card-more" href="${k.more}">${t("more")} ›</a>` : ""}${k.sub ? `<div class="sub">${esc(k.sub)}</div>` : ""}${k.body}${k.note ? `<div class="note">${esc(k.note)}</div>` : ""}</article>`;
     view.innerHTML = `
       ${raceBanner()}
-      <div class="carousel" id="carousel">${teamCards.join("")}${cards.map((k) => `<article class="card ${k.cls}"><h3>${esc(k.title)}</h3>${k.more ? `<a class="card-more" href="${k.more}">${t("more")} ›</a>` : ""}${k.sub ? `<div class="sub">${esc(k.sub)}</div>` : ""}${k.body}${k.note ? `<div class="note">${esc(k.note)}</div>` : ""}</article>`).join("")}</div>
+      <div class="carousel" id="carousel">${cardHtml(cards.at(-1))}${teamCards.join("")}${cards.slice(0, -1).map(cardHtml).join("")}</div>
       <div class="dots" id="dots">${[...teamCards, ...cards].map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
       <div class="section-title"><h2>${t("quick")} · ${t("edition", ed.edition)}</h2><a href="#/rank">${t("quickAll")} ›</a></div>
       <div class="quick">${quick}</div>
@@ -2161,7 +2163,7 @@
     return steps.find((s) => range / s <= 5) || 600;
   }
 
-  function lineChart({ id, xs, series, label }) {
+  function lineChart({ id, xs, series, label, legacyN = 0 }) {
     const W = 340, H = 210, L = 42, R = 46, T = 14, B = 28;
     const vals = series.flatMap((s) => s.values.filter((v) => v != null));
     const lo0 = Math.min(...vals), hi0 = Math.max(...vals);
@@ -2171,20 +2173,24 @@
     const y = (v) => T + ((v - lo) * (H - T - B)) / (hi - lo || 1);
     const ticks = []; for (let v = lo; v <= hi + 0.01; v += step) ticks.push(v);
     const grid = ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="ax">${fmt(v)}</text>`).join("");
-    const xl = xs.map((s, i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="ax">${esc(s)}</text>`).join("");
+    const every = xs.length > 12 ? 2 : 1;   // 屆數多時隔一個標年份（最後一屆必標）
+    const xl = xs.map((s, i) => ((xs.length - 1 - i) % every === 0) ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="ax">${esc(s)}</text>` : "").join("");
+    // 舊屆（第 28 至 37 屆）：灰底區域＋「只供參考」，空心點、虛線
+    const band = legacyN > 0 ? (() => { const x1 = (x(legacyN - 1) + x(legacyN)) / 2; return `<rect x="${L - 6}" y="${T}" width="${x1 - L + 6}" height="${H - T - B}" class="legacy-band"/><text x="${(L - 6 + x1) / 2}" y="${T + 12}" text-anchor="middle" class="legacy-lbl">${esc(t("trendLegacy"))}</text>`; })() : "";
     const lines = series.map((s) => {
-      const pts = s.values.map((v, i) => v == null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" ");
+      const seg = (from, to) => s.values.map((v, i) => v == null || i < from || i > to ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" ");
+      const pts = seg(legacyN, xs.length), oldPts = legacyN > 0 ? seg(0, legacyN) : "";
       const lastI = s.values.map((v, i) => v == null ? -1 : i).filter((i) => i >= 0).at(-1);
-      const dots = s.values.map((v, i) => v == null ? "" : `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/>`).join("");
+      const dots = s.values.map((v, i) => v == null ? "" : i < legacyN ? `<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="var(--surface)" stroke="${s.color}" stroke-width="1.6" opacity=".75"/>` : `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/>`).join("");
       const end = lastI != null ? `<text x="${x(lastI) + 8}" y="${y(s.values[lastI]) + 4}" class="endlbl">${fmt(s.values[lastI])}</text>` : "";
-      return `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${end}`;
+      return `${oldPts ? `<polyline points="${oldPts}" fill="none" stroke="${s.color}" stroke-width="1.5" stroke-dasharray="4 3" opacity=".6" stroke-linejoin="round"/>` : ""}<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${end}`;
     }).join("");
     const legend = series.map((s) => `<span class="lg"><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("");
-    const table = `<table class="tv"><thead><tr><th>${t("season")}</th>${series.map((s) => `<th>${esc(s.name)}</th>`).join("")}</tr></thead><tbody>${xs.map((s, i) => `<tr><td>${esc(s)}</td>${series.map((se) => `<td>${fmt(se.values[i])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    const table = `<table class="tv"><thead><tr><th>${t("season")}</th>${series.map((s) => `<th>${esc(s.name)}</th>`).join("")}</tr></thead><tbody>${xs.map((s, i) => `<tr${i < legacyN ? ' class="legacy-row"' : ""}><td>${esc(s)}${i < legacyN ? `<small> ${esc(t("legacyTag"))}</small>` : ""}</td>${series.map((se) => `<td>${fmt(se.values[i])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
     return `<figure class="chart" id="${id}">
       <div class="legend">${legend}</div>
-      <div class="plot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" tabindex="0">${grid}${xl}<line class="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/>${lines}<rect class="hit" x="${L - 10}" y="${T}" width="${W - L - R + 20}" height="${H - T - B}" fill="transparent"/></svg><div class="tip" hidden></div></div>
-      <figcaption>${t("lowerFaster")}</figcaption>
+      <div class="plot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" tabindex="0">${band}${grid}${xl}<line class="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/>${lines}<rect class="hit" x="${L - 10}" y="${T}" width="${W - L - R + 20}" height="${H - T - B}" fill="transparent"/></svg><div class="tip" hidden></div></div>
+      <figcaption>${t("lowerFaster")}${legacyN > 0 ? (lang === "zh" ? "；" : "; ") + t("trendLegacyNote") : ""}</figcaption>
       <details class="tvw"><summary>${t("tableView")}</summary>${table}</details>
     </figure>`;
   }
@@ -2241,9 +2247,11 @@
     const go = (c) => { location.replace("#/records?c=" + c); };
     const allEds = [...DB.editions].sort((a, b) => a.edition - b.edition); // 舊→新
     const eds = allEds.filter((e) => !e.legacy);   // 第 28 至 37 屆賽道不同，成績只供參考：最快成績、走勢不計
-    const xs = eds.map((e) => yearShort(e.year));
-    const champ = eds.map((e) => e.categories[cat].individual[0]?.seconds ?? null);
-    const tenth = eds.map((e) => e.categories[cat].individual[9]?.seconds ?? null);
+    // 走勢圖：連舊屆一併顯示（灰底標示只供參考）；紀錄、最快十名仍只計第 38 屆起
+    const xs = allEds.map((e) => yearShort(e.year));
+    const legacyN = allEds.filter((e) => e.legacy).length;
+    const champ = allEds.map((e) => e.categories[cat].individual[0]?.seconds ?? null);
+    const tenth = allEds.map((e) => e.categories[cat].individual[9]?.seconds ?? null);
     const all = eds.flatMap((e) => e.categories[cat].individual.map((r) => ({ ...r, year: e.year, edition: e.edition })));
     const top = all.filter((r) => r.seconds != null).sort((a, b) => a.seconds - b.seconds || a.edition - b.edition).slice(0, 10);
     const rec = top[0];
@@ -2268,7 +2276,7 @@
         <div class="rec-meta">${schoolLink(rec.school_zh, "sm")} · <a href="#/rank?e=${rec.edition}&c=${cat}&hl=${rec.pid}">${t("edition", rec.edition)} ${esc(rec.year)}</a></div>
       </section>` : ""}
       <div class="section-title"><h2>${t("trendTitle")}</h2></div>
-      ${lineChart({ id: "trend", xs, series: [{ name: t("champTime"), color: SERIES.champ, values: champ }, { name: t("tenthTime"), color: SERIES.tenth, values: tenth }], label: t("trendTitle") })}
+      ${lineChart({ id: "trend", xs, series: [{ name: t("champTime"), color: SERIES.champ, values: champ }, { name: t("tenthTime"), color: SERIES.tenth, values: tenth }], label: t("trendTitle"), legacyN })}
       <div class="section-title"><h2>${t("top10Title")}</h2></div>
       <div class="board">${top.map((r, i) => `
         <a class="row cr" href="#/p/${r.pid}">
@@ -2338,28 +2346,43 @@
   /* 首頁宣傳海報：每次進入首頁彈出；按海報進入賽前預覽；關閉按鈕須等 3 秒 */
   const PROMO_WAIT = 3;
   function closePromo() { const b = document.querySelector(".promo"); if (b) { clearInterval(b._tick); b.remove(); document.removeEventListener("keydown", b._onKey); } }
+  const closeBtn = () => `<button type="button" class="promo-x" disabled aria-label="${esc(t("prWait", PROMO_WAIT))}">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="19"/><circle class="ring" cx="22" cy="22" r="19" pathLength="100"/></svg>
+        <b class="px-n">${PROMO_WAIT}</b><svg class="px-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>`;
+  function countdown(box) {   // 關閉按鈕倒數 PROMO_WAIT 秒後才可按（Esc 及按背景同樣要等）
+    const x = box.querySelector(".promo-x"), n = box.querySelector(".px-n");
+    let left = PROMO_WAIT;
+    box._tick = setInterval(() => {
+      left--;
+      if (left > 0) { n.textContent = left; x.setAttribute("aria-label", t("prWait", left)); return; }
+      clearInterval(box._tick); x.disabled = false; box.classList.add("ready"); x.setAttribute("aria-label", t("prClose"));
+    }, 1000);
+    box._onKey = (e) => { if (e.key === "Escape" && !x.disabled) closePromo(); };
+    document.addEventListener("keydown", box._onKey);
+    x.onclick = () => { if (!x.disabled) closePromo(); };
+    box.addEventListener("click", (e) => { if (e.target === box && !x.disabled) closePromo(); });
+  }
   function showPromo() {
     const race = DB.race;
     if (!race || !DB.preview || window.XC_NO_PROMO || document.querySelector(".promo")) return;
     const days = daysTo(race.date);
-    if (days <= 0 && DB.site && DB.site.live_closed) {   // 賽後：不用等待，即時可關；兩個大按鈕
+    if (days <= 0 && DB.site && DB.site.live_closed) {   // 賽後：隨機一張個人冠軍榮譽卡；關閉按鈕同樣等 3 秒
       if (days < -30) return;
-      const box = document.createElement("div");
-      box.className = "promo ready promo-after"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", t("afTitle", race.edition));
       const champs = (DB.champ && DB.champ.cards) || [];
-      const strip = champs.length ? `<div class="pa-champs"><div class="pa-head"><b>${esc(t("paTitle", race.edition))}</b><span>${esc(t("paSwipe"))}</span></div>
-        <div class="pa-strip">${champs.map((c, i) => `<img ${i < 2 ? "src" : "data-src"}="${esc(c.img)}" alt="${esc(t("paAlt", catLabel(c.cat), c.name))}" width="1080" height="1350">`).join("")}</div></div>` : "";
-      box.innerHTML = `<div class="promo-wrap">${strip}${afterButtons(race)}
-        <button type="button" class="promo-x" aria-label="${esc(t("prClose"))}"><svg class="px-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`;
+      if (!champs.length) return;
+      const c = champs[Math.floor(Math.random() * champs.length)];
+      const ed = DB.editions.find((x) => x.edition === race.edition);
+      const pid = ed && ed.categories[c.cat] && ed.categories[c.cat].individual[0] && ed.categories[c.cat].individual[0].pid;
+      const box = document.createElement("div");
+      box.className = "promo promo-after"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", t("paTitle", race.edition));
+      box.innerHTML = `<div class="promo-wrap"><div class="pa-champs"><div class="pa-head"><b>${esc(t("paTitle", race.edition))}</b></div>
+          <a class="pa-one" href="${pid ? "#/p/" + pid : "#/live"}"><img src="${esc(c.img)}" alt="${esc(t("paAlt", catLabel(c.cat), c.name))}" width="1080" height="1350"></a></div>
+        ${closeBtn()}</div>`;
       document.body.appendChild(box);
-      // 固定位置視窗內 loading="lazy" 不可靠：頭兩張即時載入，其餘稍後載入
-      setTimeout(() => box.querySelectorAll(".pa-strip img[data-src]").forEach((im) => { im.src = im.dataset.src; im.removeAttribute("data-src"); }), 1200);
-      box._onKey = (e) => { if (e.key === "Escape") closePromo(); };
-      document.addEventListener("keydown", box._onKey);
-      box.querySelector(".promo-x").onclick = closePromo;
-      box.addEventListener("click", (e) => { if (e.target === box) closePromo(); });
-      box.querySelectorAll(".af-btn").forEach((a) => a.addEventListener("click", closePromo));
-      box.querySelector(".af-btn").focus({ preventScroll: true });
+      countdown(box);
+      box.querySelector(".pa-one").addEventListener("click", closePromo);
+      box.querySelector(".pa-one").focus({ preventScroll: true });
       return;
     }
     if (days < 0) return; // 比賽日之後不再宣傳
@@ -2378,21 +2401,9 @@
         <span class="pr-stats"><span><b>${total}</b>${esc(t("hcRunners"))}</span><span><b>${race.schools.length}</b>${esc(t("hcSchools"))}</span><span><b>${race.schedule.length}</b>${esc(t("hcCats"))}</span></span>
         <span class="pr-cta">${esc(t("prCta"))}<i aria-hidden="true">›</i></span>
       </a>
-      <button type="button" class="promo-x" disabled aria-label="${esc(t("prWait", PROMO_WAIT))}">
-        <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="19"/><circle class="ring" cx="22" cy="22" r="19" pathLength="100"/></svg>
-        <b class="px-n">${PROMO_WAIT}</b><svg class="px-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      </button></div>`;
+      ${closeBtn()}</div>`;
     document.body.appendChild(box);
-    const x = box.querySelector(".promo-x"), n = box.querySelector(".px-n");
-    let left = PROMO_WAIT;
-    box._tick = setInterval(() => {
-      left--;
-      if (left > 0) { n.textContent = left; x.setAttribute("aria-label", t("prWait", left)); return; }
-      clearInterval(box._tick); x.disabled = false; box.classList.add("ready"); x.setAttribute("aria-label", t("prClose"));
-    }, 1000);
-    box._onKey = (e) => { if (e.key === "Escape" && !x.disabled) closePromo(); };
-    document.addEventListener("keydown", box._onKey);
-    x.onclick = () => { if (!x.disabled) closePromo(); };
+    countdown(box);
     box.querySelector(".promo-card").addEventListener("click", closePromo);
     box.querySelector(".promo-card").focus({ preventScroll: true });
   }

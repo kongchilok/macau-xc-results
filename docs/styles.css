@@ -1015,7 +1015,7 @@ a.medal:hover { background: var(--surface-2); }
 .promo-after .after { margin: 0; background: linear-gradient(140deg, rgb(76 195 138 / .28), rgb(76 195 138 / .06) 65%), #12161c; color: #fff; }
 .promo-after .af-head span { color: rgb(255 255 255 / .75); }
 .promo-after .af-btns { grid-template-columns: 1fr; }
-.promo-after .promo-x .px-x { opacity: 1; }
+
 
 /* 賽後彈出視窗：各組冠軍榮譽卡（左右掃） */
 .pa-champs { margin-bottom: var(--s3); }
@@ -1107,3 +1107,24 @@ a.medal:hover { background: var(--surface-2); }
   .hero.honor::before { display: none; }
   .hero.honor .honors .hn { animation: none; }
 }
+
+/* 首頁賽後三個按鈕：縮細，一行三格 */
+.after { padding: var(--s3); }
+.af-head { margin-bottom: var(--s2); }
+.af-head b { font-size: 16px; }
+.af-head span { font-size: 12px; }
+.af-btns, .af-btns .af-res { grid-template-columns: repeat(3, 1fr) !important; grid-column: auto !important; gap: var(--s2); }
+.af-btn { flex-direction: column; justify-content: center; gap: 4px; min-height: 0; padding: 10px 6px; border-radius: 12px; text-align: center; }
+.af-btn svg { width: 22px; height: 22px; }
+.af-btn span { flex: none; }
+.af-btn b { font-size: 14px; }
+.af-btn small, .af-btn i { display: none; }
+
+/* 賽後彈出：單張個人冠軍榮譽卡 */
+.pa-one { display: block; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgb(0 0 0 / .5); }
+.pa-one img { display: block; width: 100%; height: auto; max-height: calc(100dvh - 120px); object-fit: contain; background: #12161c; }
+.pa-one:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* 走勢圖舊屆區域 */
+.chart .legacy-band { fill: rgb(255 255 255 / .045); }
+.chart .legacy-lbl { fill: var(--muted); font-size: 9px; }
