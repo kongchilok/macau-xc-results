@@ -470,7 +470,47 @@ def test_popularity_tab_demo(page):
     expect(page.locator("#popViews")).to_have_text("1")
     go(page, "#/rank?t=pop")
     expect(page.locator(".live.on")).to_be_visible()  # 已接資料庫：顯示「實時」
+    expect(page.locator("[data-ps='cur']")).to_have_text("現就讀")
+    expect(page.locator("[data-ps='cur']")).to_have_attribute("aria-pressed", "true")
+    # 只看過一名運動員：只會出現在其中一個就讀狀態的榜
+    if page.locator(".podium").count() == 0:
+        page.locator("[data-ps='grad']").click()
     expect(page.locator(".podium")).to_have_count(1)
+
+
+def test_popularity_filters(page):
+    go(page, "#/athletes")
+    # 現就讀：賽前預覽名單內的男子及女子各一；已畢業：第 38 屆男A冠軍
+    pv = json.loads((ROOT / "docs/data/preview48.json").read_text(encoding="utf-8"))["categories"]
+    man = next(s["pid"] for s in pv["MA"]["starters"] if s.get("pid"))
+    woman = next(s["pid"] for s in pv["FA"]["starters"] if s.get("pid"))
+    old = EDS[38]["categories"]["MA"]["individual"][0]["pid"]
+    for pid in (man, woman, old):
+        go(page, "#/p/" + pid)
+        expect(page.locator("#popViews")).to_have_text("1")
+    page.reload()   # 人氣榜名次快取 60 秒，重新載入後讀取最新次序
+    expect(page.locator(".hn-pop")).to_contain_text("已畢業人氣第 1 名")
+
+    def shown():
+        return sorted(page.locator("#popBoard [data-pid]").evaluate_all("els => els.map(e => e.dataset.pid)"))
+
+    def pick(sel, expected):
+        page.locator(sel).click()
+        expect(page.locator(sel)).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("#popBoard [data-pid]")).to_have_count(len(expected))
+        assert shown() == sorted(expected)
+
+    go(page, "#/rank?t=pop")
+    expect(page.locator("#popBoard [data-pid]")).to_have_count(2)
+    assert shown() == sorted([man, woman])
+    pick("[data-pg='F']", [woman])
+    pick("[data-pg='M']", [man])
+    pick("[data-ps='grad']", [old])          # 性別選擇保留
+    assert "ps=grad" in page.url and "pg=M" in page.url
+    page.locator("[data-pg='F']").click()
+    expect(page.locator("#popBoard")).to_contain_text("暫未有瀏覽紀錄")
+    pick("[data-pg='']", [old])
+    no_hscroll(page)
 
 
 def test_preview_title_and_hero(page):
