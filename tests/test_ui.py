@@ -222,6 +222,13 @@ def test_records_page(page):
     expect(page.locator(".board").first.locator(".row")).to_have_count(10)
     expect(page.locator("#fin .bar")).to_have_count(5)
     expect(page.locator(".board").nth(1).locator(".medal")).to_have_count(21)   # 團體冠軍歷史包括第 28 至 37 屆
+
+def test_records_include_legacy(page):
+    """紀錄及最快十名計入第 28 至 37 屆，並標示只供參考"""
+    go(page, "#/records?c=FB")
+    rows = sorted(((r["seconds"], e.get("legacy", False)) for e in DATA["editions"] for r in e["categories"]["FB"]["individual"] if r.get("seconds")))[:10]
+    expect(page.locator(".board").first.locator(".row .legacy-tag")).to_have_count(sum(1 for _, l in rows if l))
+    expect(page.locator(".section-title h2", has_text="歷屆最快十名")).to_have_count(1)
     page.click("#trend summary")
     expect(page.locator("#trend tbody tr")).to_have_count(len(DATA["editions"]))
     no_hscroll(page)

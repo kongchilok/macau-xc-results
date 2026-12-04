@@ -1128,3 +1128,6 @@ a.medal:hover { background: var(--surface-2); }
 /* 走勢圖舊屆區域 */
 .chart .legacy-band { fill: rgb(255 255 255 / .045); }
 .chart .legacy-lbl { fill: var(--muted); font-size: 9px; }
+
+/* 舊賽道標記（紀錄、最快十名內文）*/
+.row .tags .legacy-tag, .rec-meta .legacy-tag { display: inline-block; margin: 0; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; line-height: 16px; color: var(--muted); text-align: left; vertical-align: 1px; }
