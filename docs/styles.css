@@ -571,18 +571,22 @@ a.mini-row:active { background: rgb(255 255 255 / .08); }
 
 /* ---------- 人氣（精簡版）：校徽角落等級徽章＋一行細字 ---------- */
 .crest-chain { position: absolute; }
-.lv-corner {
-  position: absolute; right: -6px; bottom: -8px; z-index: 1; display: grid; place-items: center; align-content: center;
-  width: 26px; height: 28px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  background: linear-gradient(160deg, var(--lv1), var(--lv2)); color: #13161c; line-height: 1;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5));
-}
-.lv-corner small { font-family: var(--num); font-weight: 800; font-size: 7px; letter-spacing: .06em; margin-bottom: -1px; }
-.lv-corner b { font-family: var(--num); font-weight: 800; font-size: 13px; }
-.lv-corner.leveled { animation: cornerPop 900ms var(--ease); }
-@keyframes cornerPop { 0% { transform: scale(1); } 30% { transform: scale(1.5); } 60% { transform: scale(.92); } 100% { transform: scale(1); } }
-.lv-gold.lv-corner::after, .lv-plat.lv-corner::after, .lv-diamond.lv-corner::after {
-  content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / .8) 50%, transparent 65%);
+/* 等級徽章：名字旁的錦旗（向右的尖角＝向前跑），金屬色按人氣等級 */
+.hero .h-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-right: 84px; }
+.hero:has(.crest-chain.multi) .h-row { padding-right: 130px; }
+.hero .h-row h1, .hero:has(.crest-chain.multi) .h-row h1 { padding-right: 0; }
+.lv-tag { position: relative; display: inline-flex; align-items: stretch; height: 26px; overflow: hidden; flex: none;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+  border-radius: 6px 0 0 6px; background: linear-gradient(160deg, var(--lv1), var(--lv2)); color: #13161c; line-height: 1;
+  font-family: var(--num); filter: drop-shadow(0 2px 4px rgb(0 0 0 / .45)); }
+.lv-tag b { display: flex; align-items: baseline; gap: 2px; padding: 0 7px; background: rgb(0 0 0 / .22); color: #fff;
+  font-size: 17px; font-weight: 800; align-self: stretch; align-items: center; text-shadow: 0 1px 1px rgb(0 0 0 / .35); }
+.lv-tag b small { font-size: 9px; letter-spacing: .06em; opacity: .85; }
+.lv-tag > span { display: flex; align-items: center; padding: 0 16px 0 7px; font-family: var(--body); font-size: 12px; font-weight: 800; }
+.lv-tag.leveled { animation: cornerPop 900ms var(--ease); }
+@keyframes cornerPop { 0% { transform: scale(1); } 30% { transform: scale(1.35); } 60% { transform: scale(.94); } 100% { transform: scale(1); } }
+.lv-gold.lv-tag::after, .lv-plat.lv-tag::after, .lv-diamond.lv-tag::after {
+  content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / .7) 50%, transparent 65%);
   transform: translateX(-120%); animation: shine 3.2s var(--ease) infinite;
 }
 .pop-line { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--on-tint); }
@@ -596,7 +600,7 @@ a.mini-row:active { background: rgb(255 255 255 / .08); }
 .tag.warn { background: var(--warn-bg); color: var(--warn-text); }
 div.pd-row { cursor: default; }
 div.pd-row:hover { background: transparent; }
-@media (prefers-reduced-motion: reduce) { .lv-corner::after, .lv-corner.leveled { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lv-tag::after, .lv-tag.leveled { animation: none !important; } }
 .tag { white-space: nowrap; }
 
 /* ---------- 預覽頁：雙語標題＋相片資訊卡 ---------- */
@@ -1053,3 +1057,50 @@ a.medal:hover { background: var(--surface-2); }
 
 /* 第 28 至 37 屆：賽道不同，成績只供參考 */
 .legacy-tag { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); text-align: right; }
+
+/* ---------- 榮譽突顯（運動員頁）：金銀銅只按最佳名次；頭十名用鋼灰、人氣用紫（與人氣等級一致） ---------- */
+.honor-gold   { --hc: var(--gold);   --hc-rgb: 246 197 68; }
+.honor-silver { --hc: var(--silver); --hc-rgb: 200 208 219; }
+.honor-bronze { --hc: var(--bronze); --hc-rgb: 213 139 79; }
+.honor-top10  { --hc: #9fb3c8;       --hc-rgb: 159 179 200; }
+.honor-team   { --hc: var(--gold);   --hc-rgb: 246 197 68; }
+.hero.honor-pop:not(.honor-gold):not(.honor-silver):not(.honor-bronze):not(.honor-top10):not(.honor-team) { --hc: #a99cff; --hc-rgb: 144 133 233; }
+.hero.honor { isolation: isolate; }
+.honors { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s3); }
+.honors:empty { display: none; }
+.hn { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: var(--r-pill);
+  font-size: 12px; font-weight: 700; background: rgb(0 0 0 / .32); color: var(--text); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10); }
+.hn i { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; font-style: normal;
+  font-family: var(--num); font-size: 13px; font-weight: 800; color: #14110a; }
+.hn i svg { width: 13px; height: 13px; }
+.hn-gold i   { background: linear-gradient(140deg, #fff1b8, var(--gold) 45%, #b8860b); }
+.hn-podium i { background: linear-gradient(140deg, #fff, var(--silver) 50%, #8d97a5); }
+.hn-top10 i  { background: linear-gradient(140deg, #e3ecf5, #9fb3c8 50%, #637487); }
+.hn-team i   { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); }
+.hn-pop i    { background: linear-gradient(140deg, #e2d9ff, #9085e9 55%, #5b48d6); color: #fff; }
+.tag.tag-team { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px rgb(246 197 68 / .55); }
+.stat-team b { color: var(--gold); }
+
+/* 全幅金屬光澤、進場掃光、徽章逐個出現 */
+.hero.honor {
+  background:
+    linear-gradient(115deg, rgb(var(--hc-rgb) / .05) 0 30%, rgb(var(--hc-rgb) / .22) 42%, rgb(var(--hc-rgb) / .05) 54% 100%),
+    radial-gradient(140% 100% at 85% -10%, rgb(var(--hc-rgb) / .38), transparent 62%),
+    linear-gradient(170deg, rgb(var(--hc-rgb) / .16), #0f1116 75%);
+  box-shadow: inset 0 0 0 2px rgb(var(--hc-rgb) / .8), inset 0 0 40px rgb(var(--hc-rgb) / .14), 0 10px 30px rgb(var(--hc-rgb) / .14);
+}
+.hero.honor::before { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 45%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .22), transparent); transform: skewX(-18deg);
+  animation: honor-sheen 2.4s .3s cubic-bezier(.4,0,.2,1) 1 both; }
+@keyframes honor-sheen { from { left: -60%; } to { left: 130%; } }
+.hero.honor h1 { text-shadow: 0 0 18px rgb(var(--hc-rgb) / .45); }
+.hero.honor .hn { font-size: 13px; padding: 4px 12px 4px 4px; background: rgb(0 0 0 / .45); box-shadow: inset 0 0 0 1px rgb(var(--hc-rgb) / .45); }
+.hero.honor .hn i { min-width: 26px; height: 26px; border-radius: 13px; font-size: 15px; }
+.hero.honor .honors .hn { animation: honor-pop .5s cubic-bezier(.2,.9,.3,1.3) both; }
+.hero.honor .honors .hn:nth-child(2) { animation-delay: .1s; } .hero.honor .honors .hn:nth-child(3) { animation-delay: .2s; }
+.hero.honor .honors .hn:nth-child(4) { animation-delay: .3s; } .hero.honor .honors .hn:nth-child(5) { animation-delay: .4s; }
+@keyframes honor-pop { from { opacity: 0; transform: translateY(6px) scale(.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero.honor::before { display: none; }
+  .hero.honor .honors .hn { animation: none; }
+}
